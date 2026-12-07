@@ -115,3 +115,9 @@ Details, missing items and what to do about each: **[docs/status.md](docs/status
 | [docs/data_dictionary/](docs/data_dictionary/1_tables.md) | every output column, formula and math symbol |
 
 *Origin: this repository started from [`PrecisionDairy--Read-from-Geddes-to-Grafana`](https://github.com/Sof-ia7/PrecisionDairy--Read-from-Geddes-to-Grafana) (commit `cb0a4b7`). The first commit here is that code unchanged; `git log` shows every change since.*
+
+---
+
+## How to cite
+
+Gerena-Godoy, S., Buckmaster, D. R., Boerman, J. P., Kalbaugh, K. (2026). *Container-Based Data Integration for Centralized Visualization.* ASABE Paper No. 2601200. DOI [10.13031/aim.202601200](https://doi.org/10.13031/aim.202601200). Machine-readable: [CITATION.cff](CITATION.cff). License: [MIT](LICENSE).
