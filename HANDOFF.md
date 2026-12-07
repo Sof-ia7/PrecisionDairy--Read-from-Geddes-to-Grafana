@@ -9,10 +9,10 @@ This document is for the next person who picks up the project. The original auth
 | Part | Status |
 |---|---|
 | Milk yield pipeline (`milk_yield_pipeline.py`) | ✅ works on synthetic data; matches the thesis statistics (80 % t CI, n ≥ 2) |
-| Feed intake pipeline (`feed_intake_pipeline.py`) | ✅ works; reproduces thesis Tables 4.3/4.4 (e.g. DRYCOW 2025-12-16: 1708 vs 1684 lb DM → 1.43 %) |
+| Feed intake pipeline (`feed_intake_pipeline.py`) | ✅ works; reproduces paper Tables 6 and 7 (thesis Tables 4.3/4.4) (e.g. DRYCOW 2025-12-16: 1708 vs 1684 lb DM → 1.43 %) |
 | PostgreSQL loader | ✅ stable table names, snake_case columns; tested with Podman against PostgreSQL 16, including the read-only Grafana user (can read, cannot write) |
 | Container image | ✅ builds with Podman 5.7 and runs the full workflow as non-root (exit 0). CI will also build it and push it to GHCR. |
-| Grafana dashboards | ⚠️ **reconstructed** from the thesis text (the originals were never exported). All 4 load in Grafana 11.6 and all 12 panels return data through Grafana (`tests/check_grafana_panels.py`), but the visual layout has not been compared with thesis Figures 5.3–5.6. |
+| Grafana dashboards | ⚠️ **reconstructed** from the thesis text (the originals were never exported). All 4 load in Grafana 11.6 and all 12 panels return data through Grafana (`tests/check_grafana_panels.py`), but the visual layout has not been compared with paper Figures 7–10 (thesis Figures 5.3–5.6). |
 | Kubernetes manifests | ⚠️ written, **never applied**: placeholders still need values (see §2) |
 | Deployed on Geddes | ❌ not done |
 | Real data | ❌ never run in this repo. Tested only on synthetic data that follows the thesis tables. |
@@ -116,7 +116,7 @@ The result is two new columns, `refusals` and `intake`, in `error_by_weight.csv`
      Every code must match a code in the nutrient table. Watch soy products: a name the rules do not know (e.g. `SOYPLUS`, `SOYBEANS`) falls back to its first three letters and gets **soy-hull** values. Fix wrong codes with an `--ingredient-map` file (`CH4_INGREDIENT_MAP`), not by editing the code.
      If any name starts with "SOYBEAN", results made with the original code (or the thesis Appendix A.2 code) gave soybean meal soy-hull nutrient values, and the nutrient errors and the soybean meal / soy hull shares from that code should be recalculated.
 4. Follow [DEPLOY.md](DEPLOY.md) step by step, starting with a manual Job run.
-5. Compare the dashboards with thesis Figures 5.3–5.6 and adjust `grafana/build_dashboards.py`.
+5. Compare the dashboards with paper Figures 7–10 (thesis Figures 5.3–5.6) and adjust `grafana/build_dashboards.py`.
 6. Optional, if the old cluster Grafana still exists: export its dashboards (*Share → Export → Save to file*) and compare.
 
 ## 5. Changes from the original repository

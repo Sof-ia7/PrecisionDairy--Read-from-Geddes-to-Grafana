@@ -1,10 +1,12 @@
 # Precision Dairy Dashboards: Onboarding Guide
 
+> **Reading the paper alongside the code?** [docs/paper-to-code.md](docs/paper-to-code.md) maps every equation, table and figure of the paper (ASABE Paper No. 2601200) to the function and output table that produces it.
+
 [![CI](https://github.com/Sof-ia7/precision-dairy-onboarding-guide/actions/workflows/ci.yml/badge.svg)](https://github.com/Sof-ia7/precision-dairy-onboarding-guide/actions/workflows/ci.yml)
 
 **Welcome!** If you are taking over this project, start here. This page explains **what the project is, how the pieces fit together, what is finished, what is still missing**, and then walks you **step by step** from zero to a deployed system.
 
-This project comes from the MS thesis *Container-Based Data Integration for Centralized Visualization* (Sofia Gerena Godoy, Purdue Agricultural & Biological Engineering, 2026). The thesis explains the *why* and the math; this repository is the *how*.
+This project comes from the MS thesis *Container-Based Data Integration for Centralized Visualization* (Sofia Gerena Godoy, Purdue Agricultural & Biological Engineering, 2026). The results were published as ASABE Paper No. 2601200 ([DOI 10.13031/aim.202601200](https://doi.org/10.13031/aim.202601200)). The thesis and paper explain the *why* and the math; this repository is the *how*. The docs give paper numbers first and thesis numbers in brackets, e.g. "Eq. 6 (thesis Eq. 4.3)".
 
 > **Where things stand:** the software works and is tested, but it has **not been deployed on the Purdue cluster yet**. A few cluster-side facts are missing, mainly about access and where data lives. Section 3 lists them. You do not need the cluster to start: Step 2 runs everything on your laptop in about 15 minutes.
 
@@ -92,7 +94,7 @@ Everything runs in **containers**, packaged software that runs the same way on a
 - **Feeding (thesis Ch. 4):** everything on a **dry-matter basis**.
   - **Ingredients:** each ingredient's share of the batch (planned vs actual) and its % error.
   - **Batches:** the total batch weight error.
-  - **Nutrients:** how those errors change the ration's **crude protein, NDF and starch** (equations 4.1–4.9).
+  - **Nutrients:** how those errors change the ration's **crude protein, NDF and starch** (Eq. 4–12 (thesis Eq. 4.1–4.9)).
   - **Feed refusals (weighbacks):** `intake = actual batch DM − refusals`, per feeding date and recipe. **Off until you set it up** (see [Step 5](#step-5-try-real-data-then-deploy)): the refusals file location and column name are not known yet, so both settings are blank and the `intake` column stays empty. The refusals/intake calculation was added at the supervisor's request after the thesis; it is not covered by tests and has never been run on real refusals data.
 - **Deliberately not done:** filling in missing values, removing outliers, alerts.
 
@@ -108,7 +110,7 @@ Everything runs in **containers**, packaged software that runs the same way on a
 - Kubernetes files for the cluster are written (`deploy/`), with clear `REPLACE` markers where information is missing.
 
 ### ⚠️ Done, but needs checking
-- **The dashboards are reconstructions.** The original dashboards were built by hand on the cluster and never exported. These were rebuilt from the thesis descriptions, so compare them with thesis Figures 5.3–5.6.
+- **The dashboards are reconstructions.** The original dashboards were built by hand on the cluster and never exported. These were rebuilt from the thesis descriptions, so compare them with paper Figures 7–10 (thesis Figures 5.3–5.6).
 - **Real data has never gone through this repository's code.** Real column names may differ from what the code expects; the code accepts many common variants.
 
 ### ❌ Missing (blocks deployment)
@@ -177,7 +179,7 @@ Open **http://localhost:3000** and log in with `GF_SECURITY_ADMIN_USER` / `GF_SE
 When you are done: `podman compose down` (add `-v` to also delete the test database).
 
 ### Step 3: Explore and compare
-- Click through the 4 dashboards and compare them with thesis **Figures 5.3–5.6**.
+- Click through the 4 dashboards and compare them with paper **Figures 7–10** (thesis Figures 5.3–5.6).
 - To change a dashboard, edit `grafana/build_dashboards.py`, run `python grafana/build_dashboards.py`, and restart Grafana. **Don't** edit the JSON files by hand.
 - Check that every panel still returns data:
   ```bash

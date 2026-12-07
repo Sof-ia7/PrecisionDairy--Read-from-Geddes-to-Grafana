@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Generate the four Grafana dashboards (thesis Section 5.5) as provisioning JSON.
+Generate the four Grafana dashboards (paper Figures 7-10; thesis Section 5.5, Figures 5.3-5.6) as provisioning JSON.
 
 The original dashboards were built by hand in the cluster's Grafana and were never
 exported, so these are reconstructions from the thesis descriptions. Edit this
@@ -152,14 +152,14 @@ def feeding_accuracy() -> dict:
 FROM {SCHEMA}.chapter4_weight_difference_ing
 WHERE recipe_display_name = '$recipe' AND $__timeFilter(feeding_date) ORDER BY 1""",
               (0, 0, 12, 9), unit="percent",
-              description="Eq. 4.3: (actual share - called share) / called share x 100. Positive = over-delivered."),
+              description="Eq. 6 (thesis Eq. 4.3): (actual share - called share) / called share x 100. Positive = over-delivered."),
         panel(2, "Nutrient variation (%)", "timeseries", NUTRIENT_SQL, (12, 0, 12, 9), unit="percent",
-              description="Eq. 4.9: error in ration nutrient concentration (crude protein, NDF, starch)."),
+              description="Eq. 12 (thesis Eq. 4.9): error in ration nutrient concentration (crude protein, NDF, starch)."),
         panel(3, "Total batch weight variation (%)", "timeseries",
               f"""SELECT feeding_date AS time, error_by_weight_pct AS "Batch weight error"
 FROM {SCHEMA}.chapter4_error_by_weight
 WHERE recipe_display_name = '$recipe' AND $__timeFilter(feeding_date) ORDER BY 1""",
-              (0, 9, 12, 9), unit="percent", description="Eq. 4.4: (actual batch DM - called batch DM) / called x 100."),
+              (0, 9, 12, 9), unit="percent", description="Eq. 7 (thesis Eq. 4.4): (actual batch DM - called batch DM) / called x 100."),
         panel(4, "Average delivered percentages", "piechart",
               f"""SELECT ingredient_code AS "Ingredient", AVG(actual_pct_participation) AS "Avg delivered %"
 FROM {SCHEMA}.chapter4_dry_weight_participation

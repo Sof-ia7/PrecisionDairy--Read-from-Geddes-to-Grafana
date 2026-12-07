@@ -84,36 +84,36 @@ All weights are **dry matter**.
 
 | Symbol | Name | Kind | Meaning | Unit | Used in | Table column |
 |---|---|---|---|---|---|---|
-| $i$ | Ingredient | index | One ingredient of the formula (identified by its code) | — | 4.1–4.9, P4.1 | `ingredient_code` |
-| $n$ | Number of ingredients | value | Ingredients in the formula (Chapter 4 only) | count | 4.1, 4.7, 4.8 | — |
-| $k$ | Scenario | set | Which weight is used: $k \in \{call, actual\}$ | — | 4.1, 4.2, 4.5, 4.7, 4.8 | prefix `call_` / `actual_`, or `dry_call_` / `dry_actual_` |
+| $i$ | Ingredient | index | One ingredient of the formula (identified by its code) | — | Eq. 4–12 (4.1–4.9), P4.1 | `ingredient_code` |
+| $n$ | Number of ingredients | value | Ingredients in the formula (Chapter 4 only) | count | Eq. 4 (4.1), Eq. 10 (4.7), Eq. 11 (4.8) | — |
+| $k$ | Scenario | set | Which weight is used: $k \in \{call, actual\}$ | — | Eq. 4 (4.1), Eq. 5 (4.2), Eq. 8 (4.5), Eq. 10 (4.7), Eq. 11 (4.8) | prefix `call_` / `actual_`, or `dry_call_` / `dry_actual_` |
 | $call$ | Called | set member | The weight the nutritionist's recipe asked for (target) | — | all | `call_*`, `dry_call_*` |
 | $actual$ | Actual | set member | The weight actually loaded and delivered | — | all | `actual_*`, `dry_actual_*` |
-| $j$ | Nutrient | set | Nutritional trait: $j \in \{CP, NDF, starch\}$ | — | 4.5–4.9 | `protein`, `andfom`, `starch` in column names |
-| $CP$ | Crude protein | set member | Crude protein | — | 4.5–4.9 | `*protein*` |
-| $NDF$ | Neutral detergent fiber | set member | Fiber. The code calls it **aNDFom** (`andfom`); the thesis calls it NDF | — | 4.5–4.9 | `*andfom*` |
-| $starch$ | Starch | set member | Starch | — | 4.5–4.9 | `*starch*` |
+| $j$ | Nutrient | set | Nutritional trait: $j \in \{CP, NDF, starch\}$ | — | Eq. 8–12 (4.5–4.9) | `protein`, `andfom`, `starch` in column names |
+| $CP$ | Crude protein | set member | Crude protein | — | Eq. 8–12 (4.5–4.9) | `*protein*` |
+| $NDF$ | Neutral detergent fiber | set member | Fiber. The code calls it **aNDFom** (`andfom`); the thesis calls it NDF | — | Eq. 8–12 (4.5–4.9) | `*andfom*` |
+| $starch$ | Starch | set member | Starch | — | Eq. 8–12 (4.5–4.9) | `*starch*` |
 
 ## Values (from the data)
 
 | Symbol | Name | Kind | Meaning | Unit | Used in | Table column |
 |---|---|---|---|---|---|---|
-| $W_i^k$ | Ingredient dry weight | value | Dry weight of ingredient $i$ under scenario $k$ (Chapter 4 only) | lb DM | 4.1, 4.2, 4.5, 4.8, P4.1 | `dry_call_weight`, `dry_actual_weight` |
-| $NCP_{j,i}$ | Nutrient content percentage | value | Percentage of nutrient $j$ in ingredient $i$, from the latest lab analysis | % DM | 4.5 | `protein_pct`, `andfom_pct`, `starch_pct` |
+| $W_i^k$ | Ingredient dry weight | value | Dry weight of ingredient $i$ under scenario $k$ (Chapter 4 only) | lb DM | Eq. 4 (4.1), Eq. 5 (4.2), Eq. 8 (4.5), Eq. 11 (4.8), P4.1 | `dry_call_weight`, `dry_actual_weight` |
+| $NCP_{j,i}$ | Nutrient content percentage | value | Percentage of nutrient $j$ in ingredient $i$, from the latest lab analysis | % DM | Eq. 8 (4.5) | `protein_pct`, `andfom_pct`, `starch_pct` |
 | $R$ | Refusals | value | Dry feed refused (weighback) for the formula; added by this pipeline, not in the thesis | lb DM | P4.2, S4.4 | `refusals` |
 
 ## Results (calculated)
 
 | Symbol | Name | Kind | Meaning | Unit | Created by | Table column |
 |---|---|---|---|---|---|---|
-| $BW^k$ | Batch weight | result | Total dry weight of the formula under scenario $k$ | lb DM | 4.1 | `dry_call_weight_sum`, `dry_actual_weight_sum` |
-| $W_{\%,i}^k$ | Ingredient share | result | Ingredient $i$'s percentage of the batch under scenario $k$ | % DM | 4.2 | `call_pct_participation`, `actual_pct_participation`, `pct_participation` |
-| $E_{W,i}$ | Ingredient weight error (share) | result | Relative difference between actual and called share of ingredient $i$ | % | 4.3 | `participation_difference_pct` |
+| $BW^k$ | Batch weight | result | Total dry weight of the formula under scenario $k$ | lb DM | Eq. 4 (4.1) | `dry_call_weight_sum`, `dry_actual_weight_sum` |
+| $W_{\%,i}^k$ | Ingredient share | result | Ingredient $i$'s percentage of the batch under scenario $k$ | % DM | Eq. 5 (4.2) | `call_pct_participation`, `actual_pct_participation`, `pct_participation` |
+| $E_{W,i}$ | Ingredient weight error (share) | result | Relative difference between actual and called share of ingredient $i$ | % | Eq. 6 (4.3) | `participation_difference_pct` |
 | $E_{W,i}^{direct}$ | Ingredient weight error (direct) | result | Relative difference between actual and called weight of ingredient $i$ | % | P4.1 | `weight_difference_pct` |
-| $E_{BW}$ | Batch weight error | result | Relative difference between actual and called batch weight | % | 4.4 | `error_by_weight_pct` |
+| $E_{BW}$ | Batch weight error | result | Relative difference between actual and called batch weight | % | Eq. 7 (4.4) | `error_by_weight_pct` |
 | $I$ | Intake | result | Dry feed actually eaten: $BW^{actual} - R$; added by this pipeline | lb DM | P4.2 | `intake` |
-| $ND_{j,i}^k$ | Ingredient nutrient delivery | result | Pounds of nutrient $j$ supplied by ingredient $i$ under scenario $k$ | lb | 4.5 | `call_protein`, `actual_protein`, ... (`chapter4_nutrient_delivery_by_ingredient`) |
-| $E_{j,i}$ | Ingredient nutrient error | result | Relative difference between actual and called nutrient supplied by ingredient $i$ | % | 4.6 | `protein_error_pct`, `andfom_error_pct`, `starch_error_pct` |
-| $ND_j^k$ | Formula nutrient total | result | Total pounds of nutrient $j$ in the formula under scenario $k$ | lb | 4.7 | `call_protein`, `actual_protein`, ... (`chapter4_nutrient_error_by_formula`) |
-| $C_j^k$ | Formula nutrient concentration | result | Percentage of nutrient $j$ in the ration's dry matter under scenario $k$ | % DM | 4.8 | `call_protein_pct_dm`, `actual_protein_pct_dm`, ... |
-| $E_j$ | Formula nutrient error | result | Relative difference between actual and called concentration of nutrient $j$ | % | 4.9 | `total_protein_error_pct`, `total_andfom_error_pct`, `total_starch_error_pct` |
+| $ND_{j,i}^k$ | Ingredient nutrient delivery | result | Pounds of nutrient $j$ supplied by ingredient $i$ under scenario $k$ | lb | Eq. 8 (4.5) | `call_protein`, `actual_protein`, ... (`chapter4_nutrient_delivery_by_ingredient`) |
+| $E_{j,i}$ | Ingredient nutrient error | result | Relative difference between actual and called nutrient supplied by ingredient $i$ | % | Eq. 9 (4.6) | `protein_error_pct`, `andfom_error_pct`, `starch_error_pct` |
+| $ND_j^k$ | Formula nutrient total | result | Total pounds of nutrient $j$ in the formula under scenario $k$ | lb | Eq. 10 (4.7) | `call_protein`, `actual_protein`, ... (`chapter4_nutrient_error_by_formula`) |
+| $C_j^k$ | Formula nutrient concentration | result | Percentage of nutrient $j$ in the ration's dry matter under scenario $k$ | % DM | Eq. 11 (4.8) | `call_protein_pct_dm`, `actual_protein_pct_dm`, ... |
+| $E_j$ | Formula nutrient error | result | Relative difference between actual and called concentration of nutrient $j$ | % | Eq. 12 (4.9) | `total_protein_error_pct`, `total_andfom_error_pct`, `total_starch_error_pct` |

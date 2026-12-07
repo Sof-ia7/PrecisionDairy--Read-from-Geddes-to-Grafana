@@ -14,7 +14,8 @@ Part of a set of three dictionaries:
 
 | Label | Meaning |
 |---|---|
-| **3.x**, **4.x** | Equation number in the thesis (Chapter 3 or 4) |
+| **Eq. N (4.x)** | Chapter 4 equations: paper equation N (ASABE Paper No. 2601200), thesis equation 4.x in brackets. Paper Eq. 4–12 = thesis Eq. 4.1–4.9 |
+| **3.x** | Chapter 3 equations: thesis numbering. The paper condenses these into Eq. 1–3 (daily group statistics, thesis 3.2–3.6) and has no separate equations for thesis 3.7–3.10 |
 | **P4.x** | Added by the pipeline; not a numbered thesis equation |
 | **S3.x**, **S4.x** | Internal step: a rule applied behind the scenes. Its result is not a column of its own, but it shapes other columns |
 
@@ -31,6 +32,8 @@ Each formula lists:
 Chapter 3 uses one general set of statistics (3.2 to 3.5) and applies it to different metrics $M$ (milk yield, DIM, body weight) and analytical units $u$ (group-day, group-month, cow). Equation 3.1 only defines $M \in \{Y, DIM, W\}$; see [3. Math terms](3_math_terms.md#chapter-3-symbols).
 
 ## General statistics
+
+> Paper Eq. 1–3 (thesis Eq. 3.2–3.6) cover these statistics for the daily group summary (paper Table 1). See [paper-to-code](../paper-to-code.md).
 
 ### 3.2 Mean
 
@@ -180,7 +183,7 @@ All Chapter 4 formulas are calculated **per formula** (one recipe on one feeding
 
 ## Weight accuracy
 
-### 4.1 Batch weight
+### Eq. 4 (thesis Eq. 4.1): Batch weight
 
 $$BW^k = \sum_{i=1}^{n} W_i^k$$
 
@@ -189,7 +192,7 @@ $$BW^k = \sum_{i=1}^{n} W_i^k$$
 - **Result in**: `dry_call_weight_sum`, `dry_actual_weight_sum` (in `chapter4_filtered_feed_intake`, `chapter4_dry_weight_participation`, `chapter4_error_by_weight`, `chapter4_nutrient_error_by_formula`).
 - **Code**: `prepare_feed_intake_data`, `calculate_error_by_weight`. A missing ingredient weight is skipped in the sum.
 
-### 4.2 Ingredient share (participation)
+### Eq. 5 (thesis Eq. 4.2): Ingredient share (participation)
 
 $$W_{\%,i}^k = \frac{W_i^k}{BW^k}\times 100$$
 
@@ -198,7 +201,7 @@ $$W_{\%,i}^k = \frac{W_i^k}{BW^k}\times 100$$
 - **Result in**: `call_pct_participation`, `actual_pct_participation`, `pct_participation`.
 - **Code**: `prepare_feed_intake_data`.
 
-### 4.3 Ingredient weight error (participation-based)
+### Eq. 6 (thesis Eq. 4.3): Ingredient weight error (participation-based)
 
 $$E_{W,i} = \frac{W_{\%,i}^{actual} - W_{\%,i}^{call}}{W_{\%,i}^{call}}\times 100$$
 
@@ -217,7 +220,7 @@ $$E_{W,i}^{direct} = \frac{W_i^{actual} - W_i^{call}}{W_i^{call}}\times 100$$
 - **Result in**: `weight_difference_pct` in `chapter4_weight_difference_ing`.
 - **Code**: `calculate_weight_difference_ing`.
 
-### 4.4 Batch weight error
+### Eq. 7 (thesis Eq. 4.4): Batch weight error
 
 $$E_{BW} = \frac{BW^{actual} - BW^{call}}{BW^{call}}\times 100$$
 
@@ -239,7 +242,7 @@ $$I = BW^{actual} - R$$
 
 $j \in \{CP, NDF, starch\}$: each formula with $j$ is calculated once per nutrient (crude protein, fiber, starch).
 
-### 4.5 Nutrient delivered by each ingredient
+### Eq. 8 (thesis Eq. 4.5): Nutrient delivered by each ingredient
 
 $$ND_{j,i}^k = W_i^k \times \frac{NCP_{j,i}}{100}$$
 
@@ -248,7 +251,7 @@ $$ND_{j,i}^k = W_i^k \times \frac{NCP_{j,i}}{100}$$
 - **Result in**: `call_protein`, `actual_protein`, `call_andfom`, `actual_andfom`, `call_starch`, `actual_starch` in `chapter4_nutrient_delivery_by_ingredient`.
 - **Code**: `calculate_nutrient_delivery_by_ingredient`. Blank if the ingredient is missing from the nutrient table.
 
-### 4.6 Ingredient nutrient error
+### Eq. 9 (thesis Eq. 4.6): Ingredient nutrient error
 
 $$E_{j,i} = \frac{ND_{j,i}^{actual} - ND_{j,i}^{call}}{ND_{j,i}^{call}}\times 100$$
 
@@ -258,16 +261,16 @@ $$E_{j,i} = \frac{ND_{j,i}^{actual} - ND_{j,i}^{call}}{ND_{j,i}^{call}}\times 10
 - **Code**: `calculate_nutrient_delivery_by_ingredient`.
 - **Note**: because $NCP_{j,i}$ is the same in both terms it cancels, so $E_{j,i}$ equals [P4.1](#p41-direct-ingredient-weight-error) for every nutrient. It is blank when the ingredient has 0 % of that nutrient (division by zero).
 
-### 4.7 Formula nutrient total
+### Eq. 10 (thesis Eq. 4.7): Formula nutrient total
 
 $$ND_j^k = \sum_{i=1}^{n} ND_{j,i}^k$$
 
 - **Gives**: the total pounds of nutrient $j$ in the whole formula, called and actual.
 - **Inputs**: $ND_{j,i}^k$, $n$.
-- **Result in**: `call_protein`, `actual_protein`, `call_andfom`, `actual_andfom`, `call_starch`, `actual_starch` in `chapter4_nutrient_error_by_formula` (same names as 4.5, but totals).
+- **Result in**: `call_protein`, `actual_protein`, `call_andfom`, `actual_andfom`, `call_starch`, `actual_starch` in `chapter4_nutrient_error_by_formula` (same names as Eq. 8 (4.5), but totals).
 - **Code**: `calculate_nutrient_error_by_formula`. Ingredients without nutrient values are skipped in the sum.
 
-### 4.8 Formula nutrient concentration
+### Eq. 11 (thesis Eq. 4.8): Formula nutrient concentration
 
 $$C_j^k = \frac{ND_j^k}{\sum_{i=1}^{n} W_i^k}\times 100 = \frac{ND_j^k}{BW^k}\times 100$$
 
@@ -277,7 +280,7 @@ $$C_j^k = \frac{ND_j^k}{\sum_{i=1}^{n} W_i^k}\times 100 = \frac{ND_j^k}{BW^k}\ti
 - **Code**: `calculate_nutrient_error_by_formula`.
 - **Note**: $BW^k$ includes every ingredient, also those missing from the nutrient table, so a missing ingredient makes the concentration lower than it really is.
 
-### 4.9 Formula nutrient error
+### Eq. 12 (thesis Eq. 4.9): Formula nutrient error
 
 $$E_j = \frac{C_j^{actual} - C_j^{call}}{C_j^{call}}\times 100$$
 
@@ -302,12 +305,12 @@ Each TMR Tracker ingredient name is turned into a short code so it can be matche
 
 The nutrient table keeps old lab analyses as history. For each ingredient code only the **most recent** row is used. Ingredients missing from the table get blank nutrient values; they are not dropped or filled.
 
-- **Shapes**: `protein_pct`, `andfom_pct`, `starch_pct`, `nutrient_date`, and every nutrient formula (4.5–4.9).
+- **Shapes**: `protein_pct`, `andfom_pct`, `starch_pct`, `nutrient_date`, and every nutrient formula (Eq. 8–12 (4.5–4.9)).
 - **Code**: `prepare_nutrient_table`.
 
 ### S4.3 Safe division
 
-Every percentage formula (4.2, 4.3, P4.1, 4.4, 4.6, 4.8, 4.9) returns **blank** instead of an error when the bottom of the fraction is 0 or missing.
+Every percentage formula (Eq. 5 (4.2), Eq. 6 (4.3), P4.1, Eq. 7 (4.4), Eq. 9 (4.6), Eq. 11 (4.8), Eq. 12 (4.9)) returns **blank** instead of an error when the bottom of the fraction is 0 or missing.
 
 - **Code**: `safe_percent`.
 
@@ -324,7 +327,7 @@ Refusals are read per feeding date, recipe and pen. Without `--group-by-pen` the
 
 All "per formula" values are grouped by **feeding date + recipe**. With `--group-by-pen` the pen is added: **feeding date + recipe + pen**. Several batches of the same recipe on the same day are combined.
 
-- **Shapes**: every sum and formula-level value (4.1, 4.4, 4.7–4.9, P4.2).
+- **Shapes**: every sum and formula-level value (Eq. 4 (4.1), Eq. 7 (4.4), Eq. 10–12 (4.7–4.9), P4.2).
 - **Code**: `get_formula_group_columns`.
 
 ### S4.6 Dates
