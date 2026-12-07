@@ -93,7 +93,7 @@ Everything runs in **containers**, packaged software that runs the same way on a
   - **Ingredients:** each ingredient's share of the batch (planned vs actual) and its % error.
   - **Batches:** the total batch weight error.
   - **Nutrients:** how those errors change the ration's **crude protein, NDF and starch** (equations 4.1–4.9).
-  - **Feed refusals (weighbacks):** `intake = actual batch DM − refusals`, per feeding date and recipe. **Off until you set it up** (see [Step 5](#step-5-try-real-data-then-deploy)): the refusals file location and column name are not known yet, so both settings are blank and the `intake` column stays empty.
+  - **Feed refusals (weighbacks):** `intake = actual batch DM − refusals`, per feeding date and recipe. **Off until you set it up** (see [Step 5](#step-5-try-real-data-then-deploy)): the refusals file location and column name are not known yet, so both settings are blank and the `intake` column stays empty. The refusals/intake calculation was added at the supervisor's request after the thesis; it is not covered by tests and has never been run on real refusals data.
 - **Deliberately not done:** filling in missing values, removing outliers, alerts.
 
 ---
@@ -121,7 +121,7 @@ Everything runs in **containers**, packaged software that runs the same way on a
 | ThingsBoard weather dashboard URL | for the weather link | Purdue IT |
 
 ### ⚙️ Must be set up by you: feed refusals
-The refusals calculation is in the code, but **both settings are deliberately blank** because nobody knows yet where the refusals data lives:
+The refusals calculation is in the code, but **both settings are deliberately blank** because nobody knows yet where the refusals data lives. The refusals/intake calculation was added at the supervisor's request after the thesis; it is not covered by tests and has never been run on real refusals data.
 
 | Setting | What to put there | Who can answer |
 |---|---|---|

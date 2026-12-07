@@ -57,9 +57,10 @@ When it is added, compare its dashboards and SQL with `grafana/` here. Prefer th
 - The **nutrient table must be kept current** by the nutritionist. An ingredient missing from the table gets blank nutrient values, and the pipeline does not drop or guess them.
 - New ingredient names that do not match the built-in rules can be mapped with an `--ingredient-map` file (`CH4_INGREDIENT_MAP`) instead of changing the code.
 - No outlier removal and no filling of missing values: unusual values in the dashboards should be checked in the source system.
-- Feed refusals (weighbacks) are wired in but **not configured** (see "Adding feed refusals"). Until they are, the `intake` column is blank and the feeding dashboard measures **delivery accuracy, not intake**.
+- Feed refusals (weighbacks) are wired in but **not configured** (see "Adding feed refusals"). Until they are, the `intake` column is blank and the feeding dashboard measures **delivery accuracy, not intake**. The refusals/intake calculation was added at the supervisor's request after the thesis; it is not covered by tests and has never been run on real refusals data.
 
 ### Adding feed refusals
+> **Untested.** The refusals/intake calculation was added at the supervisor's request after the thesis; it is not covered by tests and has never been run on real refusals data.
 
 The Chapter 4 pipeline computes, per feeding date and recipe (and pen with `--group-by-pen`):
 
