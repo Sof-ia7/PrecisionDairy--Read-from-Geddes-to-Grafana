@@ -65,7 +65,7 @@ $$CI_{M,u} = \bar{M}_u \pm t_{1-\alpha/2,\;n_u-1}\cdot SE_{M,u}$$
 
 - **Gives**: the range that contains the true mean with 80 % confidence ($\alpha = 0.20$).
 - **Inputs**: $\bar{M}_u$, $t_{1-\alpha/2,\,n_u-1}$, $SE_{M,u}$, $\alpha$, $n_u$.
-- **Result in**: `T Value`, `CI Lower`, `CI Upper` (`t_value`, `ci_lower`, `ci_upper`) in `chapter3_yield_group_day` and `chapter3_yield_group_month`. Not computed for body weight.
+- **Result in**: `T Value`, `CI Lower`, `CI Upper` (`t_value`, `ci_lower`, `ci_upper`) in `chapter3_yield_group_day`, `chapter3_yield_group_month` and `chapter3_weight_group` (body weight).
 - **Code**: `add_t_confidence_interval` and `safe_t_value`. Only when $n_u \ge 2$ ([S3.6](#s36-t-value-only-with-2-or-more-observations)).
 
 ## Applications
@@ -94,7 +94,7 @@ $$\bar{W}_{g,m} = \frac{1}{n_{g,m}}\sum_{r=1}^{n_{g,m}} W_{r,g,m}$$
 
 - **Gives**: the average body weight of each group in each month. Equations 3.3–3.4 then give its STD and SE.
 - **Inputs**: $W_{r,g,m}$ (from [S3.3](#s33-cow-month-body-weight)), $n_{g,m}$.
-- **Result in**: `Avg Weight`, `Weight STD`, `SE` of `chapter3_weight_group`.
+- **Result in**: `Avg Weight`, and through 3.3–3.5 `Weight STD`, `SE`, `T Value`, `CI Lower`, `CI Upper` of `chapter3_weight_group`.
 - **Code**: `summarize_weight_group`.
 
 ### 3.9 Per-cow mean daily yield

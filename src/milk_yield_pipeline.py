@@ -20,7 +20,7 @@ The statistical calculations follow Chapter 3:
 - daily group summaries of milk yield and DIM;
 - 80% t-confidence intervals around mean milk yield;
 - monthly cow-level yield summarized to group-level monthly yield;
-- monthly group-level body-weight summaries without confidence intervals;
+- monthly group-level body-weight summaries with t-confidence intervals (n >= 2);
 - per-cow daily milk-yield confidence intervals.
 
 Example
@@ -680,8 +680,11 @@ def summarize_yield_group_month(animal_month_yield: pd.DataFrame, confidence_lev
     ]
 
 
-def summarize_weight_group(cow_month_weight: pd.DataFrame) -> pd.DataFrame:
-    """Create Table 3.5: monthly group-level body-weight summaries."""
+def summarize_weight_group(cow_month_weight: pd.DataFrame, confidence_level: float = 0.80) -> pd.DataFrame:
+    """Create Table 3.5: monthly group-level body-weight summaries with a t-confidence interval.
+
+    Same rule as milk yield: the interval is only computed when at least 2 animals are present.
+    """
     require_columns(cow_month_weight, ["animal_id", "year", "month_num", "month", "group", "weight"], "cow_month_weight")
     base = cow_month_weight.dropna(subset=["group", "weight"]).copy()
     # Ensure one record per cow-year-month-group-weight to avoid daily duplication.
@@ -696,6 +699,13 @@ def summarize_weight_group(cow_month_weight: pd.DataFrame) -> pd.DataFrame:
         .copy()
     )
     grouped["se"] = grouped["weight_std"] / np.sqrt(grouped["n_animals"])
+    grouped = add_t_confidence_interval(
+        grouped,
+        mean_col="avg_weight",
+        se_col="se",
+        n_col="n_animals",
+        confidence_level=confidence_level,
+    )
     grouped = grouped.sort_values(["year", "month_num", "group"]).reset_index(drop=True)
     out = grouped.rename(
         columns={
@@ -707,9 +717,26 @@ def summarize_weight_group(cow_month_weight: pd.DataFrame) -> pd.DataFrame:
             "avg_weight": "Avg Weight",
             "weight_std": "Weight STD",
             "se": "SE",
+            "t_value": "T Value",
+            "ci_lower": "CI Lower",
+            "ci_upper": "CI Upper",
         }
     )
-    return out[["Year", "Month Num", "Month", "Group", "N Animals", "Avg Weight", "Weight STD", "SE"]]
+    return out[
+        [
+            "Year",
+            "Month Num",
+            "Month",
+            "Group",
+            "N Animals",
+            "Avg Weight",
+            "Weight STD",
+            "SE",
+            "T Value",
+            "CI Lower",
+            "CI Upper",
+        ]
+    ]
 
 
 def summarize_per_cow_daily_yield(afi: pd.DataFrame, confidence_level: float = 0.80) -> pd.DataFrame:
@@ -876,7 +903,7 @@ def run_pipeline(
         write_csv(cow_month_weight_out, path_cow_month_weight)
         maybe_write_parquet(cow_month_weight_out, path_cow_month_weight, write_parquet)
 
-        table_3_5 = summarize_weight_group(cow_month_weight)
+        table_3_5 = summarize_weight_group(cow_month_weight, confidence_level=confidence_level)
         path_3_5 = output_dir / "table_3_5_weight_group.csv"
         write_csv(table_3_5, path_3_5)
         maybe_write_parquet(table_3_5, path_3_5, write_parquet)
@@ -943,7 +970,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--weights-csv", type=Path, default=None, help="Optional PCDart/body-weight CSV file.")
     parser.add_argument("--output-dir", type=Path, default=Path("chapter3_outputs"), help="Output directory for CSV files.")
     parser.add_argument("--start-date", default=None, help="Optional first observation date to keep, e.g. 2025-06-01.")
-    parser.add_argument("--confidence", type=float, default=0.80, help="Confidence level for milk-yield intervals. Default: 0.80.")
+    parser.add_argument("--confidence", type=float, default=0.80, help="Confidence level for milk-yield and body-weight intervals. Default: 0.80.")
     parser.add_argument(
         "--weight-year",
         type=int,

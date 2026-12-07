@@ -127,6 +127,8 @@ The first commit is the original code, unchanged (from `PrecisionDairy--Read-fro
 - The PostgreSQL table names did not match the README. They are now fixed explicitly in the loader.
 - The Containerfile copied a deleted `watcher.py`, never copied the pipeline, used Python 3.14 (the thesis says 3.11) and ran as root.
 
+Resolved differences from the thesis:
+- The monthly body-weight table (`chapter3_weight_group`) now has `T Value`, `CI Lower` and `CI Upper`, as in paper Table 3 (thesis Table 3.5). It uses the same confidence level as milk yield (`--confidence`, default 80 %) and is only computed when a group has at least 2 cows that month.
+
 Known differences from the thesis, left as-is:
-- The monthly body-weight table has mean/SD/SE but **no confidence interval**. The thesis says one "can be included".
 - The nutrient table's NDF column is stored as `andfom` (the lab's aNDFom). The dashboards label it NDF.

@@ -137,6 +137,29 @@ def test_daily_group_summary_and_80pct_ci(outputs: Path) -> None:
     assert row["CI Upper"] == pytest.approx(sub.mean() + t * se)
 
 
+def test_weight_group_summary_and_80pct_ci(outputs: Path) -> None:
+    cow_month = pd.read_csv(outputs / "chapter3" / "cow_month_weight.csv")
+    summary = pd.read_csv(outputs / "chapter3" / "table_3_5_weight_group.csv")
+    multi = summary[summary["N Animals"] >= 2]
+    assert not multi.empty
+    row = multi.iloc[0]
+    sub = cow_month[
+        (cow_month["Year"] == row["Year"])
+        & (cow_month["Month Num"] == row["Month Num"])
+        & (cow_month["Group"] == row["Group"])
+    ].drop_duplicates(subset=["Farm Animal ID"])["Weight"]
+    n = len(sub)
+    se = sub.std(ddof=1) / np.sqrt(n)
+    t = stats.t.ppf(1 - 0.20 / 2, n - 1)
+    assert row["N Animals"] == n
+    assert row["Avg Weight"] == pytest.approx(sub.mean())
+    assert row["CI Lower"] == pytest.approx(sub.mean() - t * se)
+    assert row["CI Upper"] == pytest.approx(sub.mean() + t * se)
+    # Same rule as milk yield: no interval for a single animal.
+    single = summary[summary["N Animals"] < 2]
+    assert single["CI Lower"].isna().all() and single["CI Upper"].isna().all()
+
+
 def test_weights_are_monthly_not_interpolated(outputs: Path) -> None:
     merged = pd.read_csv(outputs / "chapter3" / "table_3_2_dim_weights_merged.csv")
     per_cow_month = merged.assign(month=merged["File Date"].str[:7]).groupby(["Farm Animal ID", "month"])["Weight"].nunique()

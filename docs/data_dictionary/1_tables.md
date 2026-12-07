@@ -140,8 +140,9 @@ CSV file: `table_3_5_weight_group.csv`. Only produced when the body-weight file 
 | Avg Weight | `avg_weight` | Mean body weight of the group | lb | [3.8](2_formulas.md#38-group-month-mean-body-weight) | $\bar{W}_{g,m}$; $W_{r,g,m}$, $n_{g,m}$ |
 | Weight STD | `weight_std` | Sample standard deviation of body weight | lb | [3.3](2_formulas.md#33-sample-standard-deviation) | $s_{M,u}$ with $M = W$; $W_{r,g,m}$, $\bar{W}_{g,m}$, $n_{g,m}$ |
 | SE | `se` | Standard error of the mean weight | lb | [3.4](2_formulas.md#34-standard-error) | $SE_{M,u}$; $s_{M,u}$, $n_{g,m}$ |
-
-> Note: thesis Table 3.5 shows CI Lower / CI Upper for body weight, but the code does **not** compute a confidence interval for weight (no T Value, CI Lower or CI Upper columns).
+| T Value | `t_value` | t critical value (blank when fewer than 2 cows) | — | [3.5](2_formulas.md#35-confidence-interval) | $t_{1-\alpha/2,\,n_u-1}$; $\alpha$, $n_{g,m}$ |
+| CI Lower | `ci_lower` | Lower limit of the 80 % confidence interval of mean body weight | lb | [3.5](2_formulas.md#35-confidence-interval) | $CI_{M,u}$; $\bar{W}_{g,m}$, $t$, $SE_{M,u}$ |
+| CI Upper | `ci_upper` | Upper limit of the 80 % confidence interval of mean body weight | lb | [3.5](2_formulas.md#35-confidence-interval) | $CI_{M,u}$; $\bar{W}_{g,m}$, $t$, $SE_{M,u}$ |
 
 ## `chapter3_yield_per_cow` (thesis §3.3.5)
 
