@@ -132,3 +132,7 @@ Resolved differences from the thesis:
 
 Known differences from the thesis, left as-is:
 - The nutrient table's NDF column is stored as `andfom` (the lab's aNDFom). The dashboards label it NDF.
+- **Ingredients missing from the nutrient table.** The paper says these ingredients are excluded. The code does not exclude them: `calculate_nutrient_error_by_formula` divides nutrient totals by the **full** batch dry-matter weight, including ingredients with no nutrient row. Those ingredients add weight but no nutrients, so the formula's protein, NDF and starch % DM come out lower than they should. The math was left unchanged. Instead:
+  - `chapter4_nutrient_error_by_formula` has a column `missing_nutrient_dm_pct`: the share of the batch's actual dry matter with no nutrient data. If it is 0, the numbers are exact. If it is above 0, treat that row's nutrient % DM with caution.
+  - The pipeline logs a warning listing every recipe/date pair (and pen, with `--group-by-pen`) where it is above 0, with the percentage.
+  - The fix is to add the missing ingredients to the nutrient table (see the ingredient-code check above), not to change the code.

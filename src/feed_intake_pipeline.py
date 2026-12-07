@@ -913,6 +913,13 @@ def calculate_nutrient_error_by_formula(
     nutrient concentration (% DM), not on the absolute nutrient totals:
         ((actual_nutrient / actual_total_dm) - (call_nutrient / call_total_dm))
         / (call_nutrient / call_total_dm) * 100
+
+    The denominators are the full batch dry-matter weights, including ingredients
+    that have no row in the nutrient table. Those ingredients add weight but no
+    nutrients, so the % DM values are lowered. The math is left as-is;
+    missing_nutrient_dm_pct reports the share of the batch's actual dry matter
+    that has no nutrient data, and a warning lists every formula/day where it is
+    above 0.
     """
     group_cols = get_formula_group_columns(group_by_pen=group_by_pen, has_pen="pen_name" in nutrient_delivery.columns)
     nutrient_cols = [
@@ -935,6 +942,32 @@ def calculate_nutrient_error_by_formula(
         how="left",
     )
 
+    # Share of batch dry matter from ingredients with no nutrient data at all.
+    no_nutrients = nutrient_delivery[["protein_pct", "andfom_pct", "starch_pct"]].isna().all(axis=1)
+    missing_dm = (
+        nutrient_delivery.assign(_missing_dm=nutrient_delivery["dry_actual_weight"].where(no_nutrients, 0.0))
+        .groupby(group_cols, dropna=False)["_missing_dm"]
+        .sum()
+        .rename("missing_nutrient_dm")
+        .reset_index()
+    )
+    formula = formula.merge(missing_dm, on=group_cols, how="left")
+    formula["missing_nutrient_dm_pct"] = safe_percent(
+        formula["missing_nutrient_dm"], formula["dry_actual_weight_sum"]
+    )
+    flagged = formula[formula["missing_nutrient_dm_pct"] > 0]
+    if not flagged.empty:
+        pairs = [
+            " / ".join(str(row[col]) for col in group_cols) + f" ({row['missing_nutrient_dm_pct']:.1f}%)"
+            for _, row in flagged.iterrows()
+        ]
+        LOGGER.warning(
+            "%s formula/day group(s) include dry matter with no nutrient data; their nutrient %% DM "
+            "is understated (see missing_nutrient_dm_pct): %s",
+            len(pairs),
+            "; ".join(pairs),
+        )
+
     for nutrient_name in ("protein", "andfom", "starch"):
         formula[f"call_{nutrient_name}_pct_dm"] = safe_percent(
             formula[f"call_{nutrient_name}"], formula["dry_call_weight_sum"]
@@ -950,6 +983,7 @@ def calculate_nutrient_error_by_formula(
     ordered_cols = group_cols + [
         "dry_call_weight_sum",
         "dry_actual_weight_sum",
+        "missing_nutrient_dm_pct",
         "call_protein",
         "actual_protein",
         "call_protein_pct_dm",

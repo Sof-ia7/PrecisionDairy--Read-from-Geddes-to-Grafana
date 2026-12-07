@@ -264,6 +264,7 @@ CSV file: `nutrient_error_by_formula.csv`. One row per formula: nutrient totals,
 | `feeding_date`, `recipe_display_name`, `pen_name` | Formula identifiers (`pen_name` only with `--group-by-pen`) | — | [S4.5](2_formulas.md#s45-formula-grouping) | — |
 | `dry_call_weight_sum` | Batch call weight | lb DM | [4.1](2_formulas.md#41-batch-weight) | $BW^{call}$ |
 | `dry_actual_weight_sum` | Batch actual weight | lb DM | [4.1](2_formulas.md#41-batch-weight) | $BW^{actual}$ |
+| `missing_nutrient_dm_pct` | Share of the batch actual dry matter from ingredients with **no row in the nutrient table** (all three nutrients blank). Above 0 means the % DM values below are understated, because that weight is still in the denominator | % of $BW^{actual}$ | — | — |
 | `call_protein` | Total crude protein the formula called for | lb | [4.7](2_formulas.md#47-formula-nutrient-total) | $ND_{CP}^{call}$; $ND_{CP,i}^{call}$ |
 | `actual_protein` | Total crude protein actually delivered | lb | [4.7](2_formulas.md#47-formula-nutrient-total) | $ND_{CP}^{actual}$; $ND_{CP,i}^{actual}$ |
 | `call_protein_pct_dm` | Crude protein concentration of the called ration | % DM | [4.8](2_formulas.md#48-formula-nutrient-concentration) | $C_{CP}^{call}$; $ND_{CP}^{call}$, $BW^{call}$ |
