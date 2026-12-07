@@ -161,36 +161,38 @@ When it arrives, it may replace or improve the reconstructed dashboards in this 
 git clone https://github.com/Sof-ia7/precision-dairy-onboarding-guide.git
 cd precision-dairy-onboarding-guide
 
-# a) run the tests (no containers needed)
-python -m venv .venv && . .venv/bin/activate
+make help                                      # list all shortcuts
+
+# a) run the tests (no containers needed; Python 3.11, like CI and the container)
+python3.11 -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt pytest
-pytest -q                                      # expect: 10 passed
+make test                                      # expect: 13 passed
 
 # b) start the whole system on made-up data
-cp postgres.env.example postgres.env           # then edit the three passwords
-python tests/make_sample_data.py sample_data
-podman compose up --build                      # or: docker compose up --build
+cp dairy.env.example dairy.env                 # then edit the three passwords
+make sample-data
+make up                                        # Docker instead of Podman: make up COMPOSE="docker compose"
 ```
-Open **http://localhost:3000** and log in with `GF_SECURITY_ADMIN_USER` / `GF_SECURITY_ADMIN_PASSWORD` from `postgres.env`. The dashboards are in the **Precision Dairy** folder.
+Open **http://localhost:3000** and log in with `GF_SECURITY_ADMIN_USER` / `GF_SECURITY_ADMIN_PASSWORD` from `dairy.env`. The dashboards are in the **Precision Dairy** folder.
 
 > **"No data"?** The sample data covers **20 Nov – 19 Dec 2025**. Set the time picker to those dates, or open
 > http://localhost:3000/d/dairy-group-traits?from=2025-11-15&to=2025-12-31
 
-When you are done: `podman compose down` (add `-v` to also delete the test database).
+When you are done: `make down` (`make down ARGS=-v` also deletes the test database).
 
 ### Step 3: Explore and compare
 - Click through the 4 dashboards and compare them with paper **Figures 7–10** (thesis Figures 5.3–5.6).
-- To change a dashboard, edit `grafana/build_dashboards.py`, run `python grafana/build_dashboards.py`, and restart Grafana. **Don't** edit the JSON files by hand.
+- To change a dashboard, edit `grafana/build_dashboards.py`, run `make dashboards`, and restart Grafana. **Don't** edit the JSON files by hand.
 - Check that every panel still returns data:
   ```bash
-  GF_SECURITY_ADMIN_PASSWORD=<your password> python tests/check_grafana_panels.py
+  make check-dashboards
   ```
 
 ### Step 4: Get access and answers
 Work through the **Missing** table in section 3. Start early: access requests take the longest. Write each answer into the matching `REPLACE` spot in `deploy/` (HANDOFF.md says which file).
 
 ### Step 5: Try real data, then deploy
-1. If you can, copy a few **real** input files (with values anonymized) to your laptop. Point `compose.yaml` at them instead of `sample_data/` and run Step 2 again. Fix any column-name problems **now**; it is much easier than on the cluster.
+1. If you can, copy a few **real** input files (with values anonymized) to your laptop. Put them in a folder with the same layout as `sample_data/` (`afi/`, `allWeights.csv`, `feed-intake/`, `nutrient-table.csv`), set `DATA_DIR=` to that folder in `dairy.env`, and run `make up` again. Fix any column-name problems **now**; it is much easier than on the cluster.
 2. Follow **[DEPLOY.md](DEPLOY.md)**:
    - create the secrets
    - load the Grafana configuration
@@ -203,7 +205,7 @@ Work through the **Missing** table in section 3. Start early: access requests ta
    3. Make sure the file has feeding date, recipe and pen columns, spelled like the TMR Tracker files.
    4. Set the two values:
       - **Cluster:** in `deploy/20-pipeline-cronjob.yaml`, uncomment `CH4_REFUSALS_PATH` and `CH4_REFUSALS_COLUMN`, fill them in, then `kubectl apply`.
-      - **Laptop (`compose.yaml`):** mount the file, e.g. `- ./real_data/refusals:/data/refusals:ro,Z`, and add `CH4_REFUSALS_PATH=/data/refusals` and `CH4_REFUSALS_COLUMN=<header>` to `postgres.env`.
+      - **Laptop (`compose.yaml`):** mount the file, e.g. `- ./real_data/refusals:/data/refusals:ro,Z`, and add `CH4_REFUSALS_PATH=/data/refusals` and `CH4_REFUSALS_COLUMN=<header>` to `dairy.env`.
    5. Run the pipeline and read the log: `Refusals column mapping: ...` shows the columns used; `no refusals record` or `match no feed-intake formula` warnings usually mean dates, recipe or pen names don't match between the two files.
 
    Details: [HANDOFF.md, "Adding feed refusals"](HANDOFF.md#adding-feed-refusals).
@@ -222,10 +224,12 @@ Work through the **Missing** table in section 3. Start early: access requests ta
 README.md                 ← you are here (overview + guide)
 HANDOFF.md                status, missing information, constraints, changes from the original code
 DEPLOY.md                 detailed cluster deployment
-src/                      the pipeline (Python): run_all.py, chapter3_*, chapter4_*, load_*_to_postgres.py
+src/                      the pipeline (Python): run_all.py, milk_yield_pipeline.py, feed_intake_pipeline.py, load_*_to_postgres.py
 tests/                    sample-data generator, tests, dashboard checks
 Containerfile             recipe for the pipeline image (Python 3.11, runs as non-root)
 compose.yaml              runs pipeline + PostgreSQL + Grafana locally
+dairy.env.example         settings for compose.yaml (copy to dairy.env)
+Makefile                  shortcuts: make help, test, sample-data, up, down, dashboards, check-dashboards
 postgres/init/            first-start database setup (schema + read-only Grafana user)
 grafana/                  dashboards (generated by build_dashboards.py) + Grafana configuration
 deploy/                   Kubernetes files for the cluster (fill in the REPLACE markers)

@@ -89,7 +89,7 @@ Log in with `GF_SECURITY_ADMIN_*`. The four dashboards are in the **Precision Da
 
 ## 7. Updating
 - **Code:** push to `main` → CI builds `sha-<commit>` → set that tag in the CronJob → `kubectl apply -f deploy/20-pipeline-cronjob.yaml`.
-- **Dashboards:** edit `grafana/build_dashboards.py` → `python grafana/build_dashboards.py` → step 3 (last command) → restart Grafana.
+- **Dashboards:** edit `grafana/build_dashboards.py` → `make dashboards` → step 3 (last command) → restart Grafana.
 - **Nutrient table:** the nutritionist updates the Excel file. A CSV version must reach the path mounted as `CH4_NUTRIENT_TABLE`. See HANDOFF.md.
 
 ## Troubleshooting
