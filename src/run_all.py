@@ -3,8 +3,8 @@
 Run the full dairy processing workflow inside the container.
 
 Order:
-  1. Chapter 3 herd pipeline -> CSV outputs in /outputs/chapter3
-  2. Chapter 4 feed pipeline -> CSV outputs in /outputs/chapter4
+  1. Milk yield pipeline (milk_yield_pipeline.py)   -> CSV outputs in /outputs/chapter3
+  2. Feed intake pipeline (feed_intake_pipeline.py) -> CSV outputs in /outputs/chapter4
   3. Load all generated CSV outputs into PostgreSQL
 
 This file is intentionally thin. The chapter scripts do the calculations; this
@@ -68,8 +68,15 @@ def build_arg_parser() -> argparse.ArgumentParser:
     )
 
     # Script locations. These default to files copied into the same folder as run_all.py.
-    parser.add_argument("--chapter3-script", type=Path, default=APP_DIR / "chapter3_herd_pipeline.py")
-    parser.add_argument("--chapter4-script", type=Path, default=APP_DIR / "chapter4_feed_pipeline.py")
+    # --chapter3-script / --chapter4-script are the old names, kept so existing commands still work.
+    parser.add_argument(
+        "--milk-yield-script", "--chapter3-script",
+        dest="milk_yield_script", type=Path, default=APP_DIR / "milk_yield_pipeline.py",
+    )
+    parser.add_argument(
+        "--feed-intake-script", "--chapter4-script",
+        dest="feed_intake_script", type=Path, default=APP_DIR / "feed_intake_pipeline.py",
+    )
     parser.add_argument("--postgres-loader-script", type=Path, default=APP_DIR / "load_chapter_outputs_to_postgres.py")
 
     # Chapter 3 paths.
@@ -131,7 +138,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     if not args.skip_chapter3:
         cmd = [
             python,
-            str(args.chapter3_script),
+            str(args.milk_yield_script),
             "--afi-dir",
             str(args.afi_dir),
             "--output-dir",
@@ -152,7 +159,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     if not args.skip_chapter4:
         cmd = [
             python,
-            str(args.chapter4_script),
+            str(args.feed_intake_script),
             "--feed-intake-dir",
             str(args.feed_intake_dir),
             "--nutrient-table",

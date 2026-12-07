@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """
-Chapter 3 Herd Characteristics Pipeline
-=======================================
+Milk yield pipeline
+===================
+
+Milk yield, days in milk (DIM) and body weight (thesis Chapter 3).
 
 This single script consolidates the current Chapter 3 notebook logic into a reusable
 pipeline. It reads Afimilk daily parquet files and an optional PCDart/body-weight CSV,
@@ -23,7 +25,7 @@ The statistical calculations follow Chapter 3:
 
 Example
 -------
-python chapter3_herd_pipeline.py \
+python milk_yield_pipeline.py \
     --afi-dir /depot/agpasde/data/Reference/purdue/asrec/dairy/afimilk-daily \
     --weights-csv allWeights.csv \
     --output-dir chapter3_outputs \
@@ -935,7 +937,7 @@ def run_pipeline(
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Create Chapter 3 herd-characteristics tables from Afimilk parquet files and optional PCDart weights CSV."
+        description="Milk yield pipeline: milk yield, DIM and body-weight tables from Afimilk parquet files and an optional PCDart weights CSV (thesis Chapter 3)."
     )
     parser.add_argument("--afi-dir", required=True, type=Path, help="Directory containing Afimilk daily parquet files.")
     parser.add_argument("--weights-csv", type=Path, default=None, help="Optional PCDart/body-weight CSV file.")

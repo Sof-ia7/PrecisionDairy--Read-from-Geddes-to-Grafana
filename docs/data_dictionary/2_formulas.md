@@ -39,7 +39,7 @@ $$\bar{M}_u = \frac{1}{n_u}\sum_{r=1}^{n_u} M_{r,u}$$
 - **Gives**: the average of metric $M$ in unit $u$.
 - **Inputs**: $M_{r,u}$, $n_u$.
 - **Result in**: every `Avg ...` column of Chapter 3.
-- **Code**: pandas `mean` inside each `summarize_*` function in `src/chapter3_herd_pipeline.py`.
+- **Code**: pandas `mean` inside each `summarize_*` function in `src/milk_yield_pipeline.py`.
 
 ### 3.3 Sample standard deviation
 

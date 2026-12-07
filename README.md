@@ -68,8 +68,8 @@ Everything runs in **containers**, packaged software that runs the same way on a
  │        ▼                                                                   │
  │  ① PIPELINE container  ── runs once a day (Kubernetes CronJob)            │
  │     src/run_all.py                                                         │
- │       a) chapter3_herd_pipeline.py  → herd tables                          │
- │       b) chapter4_feed_pipeline.py  → feeding tables                       │
+ │       a) milk_yield_pipeline.py   → herd tables                            │
+ │       b) feed_intake_pipeline.py  → feeding tables                         │
  │       c) load_chapter_outputs_to_postgres.py → database                    │
  │        │                                                                   │
  │        ▼                                                                   │

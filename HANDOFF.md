@@ -8,8 +8,8 @@ This document is for the next person who picks up the project. The original auth
 
 | Part | Status |
 |---|---|
-| Chapter 3 herd pipeline | ✅ works on synthetic data; matches the thesis statistics (80 % t CI, n ≥ 2) |
-| Chapter 4 feed pipeline | ✅ works; reproduces thesis Tables 4.3/4.4 (e.g. DRYCOW 2025-12-16: 1708 vs 1684 lb DM → 1.43 %) |
+| Milk yield pipeline (`milk_yield_pipeline.py`) | ✅ works on synthetic data; matches the thesis statistics (80 % t CI, n ≥ 2) |
+| Feed intake pipeline (`feed_intake_pipeline.py`) | ✅ works; reproduces thesis Tables 4.3/4.4 (e.g. DRYCOW 2025-12-16: 1708 vs 1684 lb DM → 1.43 %) |
 | PostgreSQL loader | ✅ stable table names, snake_case columns; tested with Podman against PostgreSQL 16, including the read-only Grafana user (can read, cannot write) |
 | Container image | ✅ builds with Podman 5.7 and runs the full workflow as non-root (exit 0). CI will also build it and push it to GHCR. |
 | Grafana dashboards | ⚠️ **reconstructed** from the thesis text (the originals were never exported). All 4 load in Grafana 11.6 and all 12 panels return data through Grafana (`tests/check_grafana_panels.py`), but the visual layout has not been compared with thesis Figures 5.3–5.6. |
@@ -85,13 +85,13 @@ The result is two new columns, `refusals` and `intake`, in `error_by_weight.csv`
 3. Give the pipeline the two values, by one of these ways:
    - **Kubernetes:** uncomment `CH4_REFUSALS_PATH` and `CH4_REFUSALS_COLUMN` in `deploy/20-pipeline-cronjob.yaml` and set them.
    - **Container / `run_all.py`:** set the env vars `CH4_REFUSALS_PATH` and `CH4_REFUSALS_COLUMN`.
-   - **Directly:** `python src/chapter4_feed_pipeline.py --refusals-path <path> --refusals-column "<header>" ...`
-   - **Permanent default:** set `DEFAULT_REFUSALS_PATH` and `DEFAULT_REFUSALS_COLUMN` at the top of `src/chapter4_feed_pipeline.py`.
+   - **Directly:** `python src/feed_intake_pipeline.py --refusals-path <path> --refusals-column "<header>" ...`
+   - **Permanent default:** set `DEFAULT_REFUSALS_PATH` and `DEFAULT_REFUSALS_COLUMN` at the top of `src/feed_intake_pipeline.py`.
 4. Run it and read the log:
    - `Refusals column mapping: ...` shows which columns were used.
    - `... formula/day group(s) have no refusals record` means those days get blank intake.
    - `... refusals group(s) match no feed-intake formula` usually means recipe or pen names are spelled differently in the two files.
-5. If the date, recipe or pen headers are not recognized, add the real header to `FEED_COLUMN_CANDIDATES` in `src/chapter4_feed_pipeline.py`.
+5. If the date, recipe or pen headers are not recognized, add the real header to `FEED_COLUMN_CANDIDATES` in `src/feed_intake_pipeline.py`.
 
 ### Security
 - No farm data, outputs or passwords in git or in the image (`.gitignore` and `.containerignore` enforce this).
@@ -106,7 +106,7 @@ The result is two new columns, `refusals` and `intake`, in `error_by_weight.csv`
      ```bash
      python3 -c "
      import sys; sys.path.insert(0, 'src')
-     from chapter4_feed_pipeline import load_feed_intake_data, find_column, FEED_COLUMN_CANDIDATES, standardize_ingredient_code
+     from feed_intake_pipeline import load_feed_intake_data, find_column, FEED_COLUMN_CANDIDATES, standardize_ingredient_code
      df = load_feed_intake_data(sys.argv[1])
      col = find_column(df, FEED_COLUMN_CANDIDATES['ingredient_name'])
      for name in sorted(df[col].dropna().astype(str).unique()): print(repr(name), '->', standardize_ingredient_code(name))
@@ -120,7 +120,7 @@ The result is two new columns, `refusals` and `intake`, in `error_by_weight.csv`
 
 ## 5. Changes from the original repository
 The first commit is the original code, unchanged (from `PrecisionDairy--Read-from-Geddes-to-Grafana` @ `cb0a4b7`). Fixes since then:
-- `chapter3_herd_pipeline.py` **did not run** (SyntaxError): a find-and-replace had pasted the end of the script inside `Path("")`. It was repaired; the pasted copy and the remaining copy were identical apart from defaults.
+- The milk yield script (now `milk_yield_pipeline.py`) **did not run** (SyntaxError): a find-and-replace had pasted the end of the script inside `Path("")`. It was repaired; the pasted copy and the remaining copy were identical apart from defaults.
 - `run_all.py` passed `--confidence-level`, which Chapter 3 does not accept, so the whole run would fail.
 - Chapter 4 coded **"SOYBEAN MEAL" as `SOY`** (soy hulls) instead of `SBM`, because the 3-letter rule ran before the phrase rules. If the real TMR files use the full name, soybean meal got soy-hull nutrient values.
 - The PostgreSQL table names did not match the README. They are now fixed explicitly in the loader.

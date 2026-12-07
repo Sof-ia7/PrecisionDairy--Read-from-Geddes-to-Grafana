@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """
-Chapter 4 Feed Traits pipeline.
+Feed intake pipeline.
+
+Feeding accuracy, nutrient errors and feed refusals/intake (thesis Chapter 4).
 
 This module converts notebook-style feed-traits calculations into a reusable,
 container-ready Python pipeline. It reads TMR Tracker feed-intake records and a
@@ -1060,7 +1062,9 @@ def run_pipeline(
     postgres_schema: Optional[str] = None,
 ) -> dict[str, pd.DataFrame]:
     """
-    Run the complete Chapter 4 Feed Traits pipeline.
+    Run the complete Feed intake pipeline.
+
+Feeding accuracy, nutrient errors and feed refusals/intake (thesis Chapter 4).
 
     Returns a dictionary of pandas DataFrames keyed by output name.
     """
@@ -1128,7 +1132,7 @@ def run_pipeline(
 
 def build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Run the Chapter 4 Feed Traits container pipeline."
+        description="Feed intake pipeline: feeding accuracy, nutrient errors and refusals/intake (thesis Chapter 4)."
     )
     parser.add_argument(
         "--feed-intake-dir",

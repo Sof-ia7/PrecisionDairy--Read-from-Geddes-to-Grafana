@@ -22,7 +22,7 @@ SRC = ROOT / "src"
 sys.path.insert(0, str(SRC))
 sys.path.insert(0, str(ROOT / "tests"))
 
-import chapter4_feed_pipeline as ch4  # noqa: E402
+import feed_intake_pipeline as ch4  # noqa: E402
 import load_chapter_outputs_to_postgres as loader  # noqa: E402
 import make_sample_data  # noqa: E402
 
