@@ -22,7 +22,7 @@ Files: `src/milk_yield_pipeline.py` (milk yield, DIM, body weight) and `src/feed
 | Eq. 8–9 | Nutrient delivered by each ingredient, and its error (thesis Eq. 4.5–4.6) | `feed_intake_pipeline.py` | `calculate_nutrient_delivery_by_ingredient` | `chapter4_nutrient_delivery_by_ingredient` |
 | Eq. 10–12, Table 8 | Formula nutrient total, concentration (% DM) and error (thesis Eq. 4.7–4.9, Table 4.5) | `feed_intake_pipeline.py` | `calculate_nutrient_error_by_formula` | `chapter4_nutrient_error_by_formula` |
 | Figures 7–10 | The four Grafana dashboards: group traits, individual traits, feeding accuracy, combined yield/nutrient/weather (thesis Figures 5.3–5.6) | `grafana/build_dashboards.py` | `group_traits`, `individual_traits`, `feeding_accuracy`, `combined` | reads the tables above |
-| *not in the paper* | Feed refusals and intake (`intake = actual batch DM − refusals`). Added after the thesis, untested, off until configured: see [HANDOFF.md](../HANDOFF.md#adding-feed-refusals) | `feed_intake_pipeline.py` | `load_refusals_data`, `add_intake` | `chapter4_error_by_weight` (`refusals`, `intake`) |
+| *not in the paper* | Feed refusals and intake (`intake = actual batch DM − refusals`). Added after the thesis, untested, off until configured: see [status.md](status.md#adding-feed-refusals) | `feed_intake_pipeline.py` | `load_refusals_data`, `add_intake` | `chapter4_error_by_weight` (`refusals`, `intake`) |
 
 Not in the paper: thesis Tables 3.1 and 3.2 (`chapter3_yield_and_dim`, `chapter3_dim_weights_merged`) are the cleaned daily inputs to the summaries above, and thesis Eq. 3.7–3.10 (monthly and per-cow means) have no separate paper equation.
 

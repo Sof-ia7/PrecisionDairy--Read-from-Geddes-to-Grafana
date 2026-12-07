@@ -36,7 +36,7 @@ DEFAULT_OUTPUT_DIR = Path("/outputs/chapter4")
 # Feed refusals (weighbacks): NOT YET CONFIGURED.
 # TODO(next maintainer): fill in both values below, or pass them at run time
 # with --refusals-path / --refusals-column (CH4_REFUSALS_PATH /
-# CH4_REFUSALS_COLUMN in run_all.py). See HANDOFF.md, "Adding feed refusals".
+# CH4_REFUSALS_COLUMN in run_all.py). See docs/status.md, "Adding feed refusals".
 #   DEFAULT_REFUSALS_PATH:   file or folder with the refusals records, e.g. Path("/data/refusals")
 #   DEFAULT_REFUSALS_COLUMN: exact header of the refused dry-weight column, e.g. "Dry Refusal Weight"
 # While the path is blank, the pipeline runs as before and leaves intake empty.
@@ -1042,7 +1042,7 @@ def run_pipeline(
             end_date=end_date,
         )
     else:
-        LOGGER.warning("No refusals path configured; intake will be blank. See HANDOFF.md.")
+        LOGGER.warning("No refusals path configured; intake will be blank. See docs/status.md.")
     error_by_weight = add_intake(error_by_weight, refusals, group_by_pen=group_by_pen)
 
     nutrient_delivery_by_ingredient = calculate_nutrient_delivery_by_ingredient(

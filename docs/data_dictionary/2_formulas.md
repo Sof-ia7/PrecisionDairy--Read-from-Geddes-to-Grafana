@@ -321,7 +321,7 @@ $$R = \sum_{\text{pens}} \text{refused dry weight}$$
 Refusals are read per feeding date, recipe and pen. Without `--group-by-pen` the pens of the same recipe and day are added together, to match how $BW^{actual}$ is grouped. With `--group-by-pen` each pen keeps its own value.
 
 - **Shapes**: `refusals`, and `intake` through P4.2.
-- **Code**: `load_refusals_data`, `add_intake`. Not active until the refusals path and column are set (see `HANDOFF.md`, "Adding feed refusals").
+- **Code**: `load_refusals_data`, `add_intake`. Not active until the refusals path and column are set (see [status.md, "Adding feed refusals"](../status.md#adding-feed-refusals)).
 
 ### S4.5 Formula grouping
 

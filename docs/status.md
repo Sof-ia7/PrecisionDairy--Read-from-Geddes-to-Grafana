@@ -1,6 +1,8 @@
-# Handoff: what is done, what is missing, and why
+# Status: what is done, what is missing, and why
 
 This document is for the next person who picks up the project. The original author could not finish the deployment because their Purdue account access became limited. Everything that does **not** need the cluster is done and tested. What remains needs someone with **active Geddes access** and a few answers from **RCAC / Purdue IT**.
+
+This is the only place where status, missing items and the feed-refusals setup are described; other documents link here. Step-by-step guide: [getting-started.md](getting-started.md).
 
 ---
 
@@ -23,6 +25,7 @@ Every `REPLACE` in `deploy/` corresponds to one of these.
 
 | # | Missing | Where it goes | Who can answer |
 |---|---|---|---|
+| 0 | **Cluster access** for the person deploying. Rancher, `kubectl` and the image registry all use your Purdue account. **This is the biggest obstacle** (see §3). | — | your advisor → RCAC |
 | 1 | **How pods can read the PASDE Data Depot** (`/depot/agpasde/...`): an existing PVC in the namespace? a hostPath? something else? | `deploy/20-pipeline-cronjob.yaml`, volume `pasde` | RCAC |
 | 2 | **Real path of the PCDart body-weight file** (`allWeights.csv`). It may be a manual export, not something PASDE delivers. | `CH3_WEIGHTS_CSV` | PASDE team / lab |
 | 3 | **Real path of the TMR Tracker files** | `CH4_FEED_INTAKE_DIR` | PASDE team |
@@ -30,7 +33,7 @@ Every `REPLACE` in `deploy/` corresponds to one of these.
 | 5 | Namespace name, Ceph **storage class** names, resource quota | all `storageClassName`, `kubectl` context | visible in Rancher once logged in |
 | 6 | **Ingress** class and host name for Grafana. Should farm staff reach it off campus? | `deploy/30-grafana.yaml` | RCAC |
 | 7 | ThingsBoard weather dashboard URL | `WEATHER_URL` in `grafana/build_dashboards.py` | Purdue IT |
-| 8a | **Real path and column header of the feed refusals (weighbacks)** | `CH4_REFUSALS_PATH`, `CH4_REFUSALS_COLUMN` (see "Adding feed refusals" below) | PASDE team / farm |
+| 8a | **Real path and column header of the feed refusals (weighbacks)**. Does not block deployment, but no intake values exist until it is set. | `CH4_REFUSALS_PATH`, `CH4_REFUSALS_COLUMN` (see ["Adding feed refusals"](#adding-feed-refusals)) | PASDE team / farm |
 | 8 | Real column names of the input files. The code recognizes many variants, but real files were never tested here. | none, unless a run fails | first real run |
 
 The only path known for sure is Afimilk: `/depot/agpasde/data/Reference/purdue/asrec/dairy/afimilk-daily`.
@@ -83,16 +86,18 @@ The result is two new columns, `refusals` and `intake`, in `error_by_weight.csv`
 
 1. Find the refusals export and note its location and the exact header of the refused-weight column.
 2. Check that it is dry matter. If it is as-fed, it must be converted before it is used; the code assumes dry matter.
-3. Give the pipeline the two values, by one of these ways:
-   - **Kubernetes:** uncomment `CH4_REFUSALS_PATH` and `CH4_REFUSALS_COLUMN` in `deploy/20-pipeline-cronjob.yaml` and set them.
+3. Make sure the file has feeding date, recipe and pen columns, spelled like the TMR Tracker files.
+4. Give the pipeline the two values, by one of these ways:
+   - **Kubernetes:** uncomment `CH4_REFUSALS_PATH` and `CH4_REFUSALS_COLUMN` in `deploy/20-pipeline-cronjob.yaml`, set them, then `kubectl apply`.
+   - **Laptop (`make up`):** mount the file in `compose.yaml` (e.g. `- ${DATA_DIR:-./sample_data}/refusals:/data/refusals:ro,Z` under the pipeline's `volumes`) and set `CH4_REFUSALS_PATH=/data/refusals` and `CH4_REFUSALS_COLUMN=<header>` in `dairy.env`.
    - **Container / `run_all.py`:** set the env vars `CH4_REFUSALS_PATH` and `CH4_REFUSALS_COLUMN`.
    - **Directly:** `python src/feed_intake_pipeline.py --refusals-path <path> --refusals-column "<header>" ...`
    - **Permanent default:** set `DEFAULT_REFUSALS_PATH` and `DEFAULT_REFUSALS_COLUMN` at the top of `src/feed_intake_pipeline.py`.
-4. Run it and read the log:
+5. Run it and read the log:
    - `Refusals column mapping: ...` shows which columns were used.
    - `... formula/day group(s) have no refusals record` means those days get blank intake.
    - `... refusals group(s) match no feed-intake formula` usually means recipe or pen names are spelled differently in the two files.
-5. If the date, recipe or pen headers are not recognized, add the real header to `FEED_COLUMN_CANDIDATES` in `src/feed_intake_pipeline.py`.
+6. If the date, recipe or pen headers are not recognized, add the real header to `FEED_COLUMN_CANDIDATES` in `src/feed_intake_pipeline.py`.
 
 ### Security
 - No farm data, outputs or passwords in git or in the image (`.gitignore` and `.containerignore` enforce this).
@@ -100,7 +105,7 @@ The result is two new columns, `refusals` and `intake`, in `error_by_weight.csv`
 - Grafana should not be public with anonymous access turned on.
 
 ## 4. Suggested order for the next person
-1. Run it locally: `pytest -q`, then `podman compose up --build` (see README). This takes about 15 minutes and needs no cluster.
+1. Run it locally: `make test`, then `make up` (see [getting-started.md](getting-started.md), Step 2). This takes about 15 minutes and needs no cluster.
 2. Get Geddes access and answers to §2 items 1–5.
 3. If possible, copy a few **real** input files (with values anonymized) and run the pipeline locally against them. Fix any column-name mismatches **before** deploying.
    - **Check the ingredient codes.** The original code coded "SOYBEAN MEAL" as `SOY` (soy hulls); see §5. List every ingredient name in the real TMR files with the code the pipeline gives it:
@@ -115,7 +120,7 @@ The result is two new columns, `refusals` and `intake`, in `error_by_weight.csv`
      ```
      Every code must match a code in the nutrient table. Watch soy products: a name the rules do not know (e.g. `SOYPLUS`, `SOYBEANS`) falls back to its first three letters and gets **soy-hull** values. Fix wrong codes with an `--ingredient-map` file (`CH4_INGREDIENT_MAP`), not by editing the code.
      If any name starts with "SOYBEAN", results made with the original code (or the thesis Appendix A.2 code) gave soybean meal soy-hull nutrient values, and the nutrient errors and the soybean meal / soy hull shares from that code should be recalculated.
-4. Follow [DEPLOY.md](DEPLOY.md) step by step, starting with a manual Job run.
+4. Follow [deploy.md](deploy.md) step by step, starting with a manual Job run.
 5. Compare the dashboards with paper Figures 7–10 (thesis Figures 5.3–5.6) and adjust `grafana/build_dashboards.py`.
 6. Optional, if the old cluster Grafana still exists: export its dashboards (*Share → Export → Save to file*) and compare.
 

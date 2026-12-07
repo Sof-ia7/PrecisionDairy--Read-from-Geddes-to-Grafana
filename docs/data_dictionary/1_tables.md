@@ -231,7 +231,7 @@ CSV file: `error_by_weight.csv`. One row per formula (recipe per day, and per pe
 | `dry_actual_weight_sum` | Batch actual weight | lb DM | [Eq. 4 (4.1)](2_formulas.md#eq-4-thesis-eq-41-batch-weight) | $BW^{actual}$; $W_i^{actual}$ |
 | `dry_call_weight_sum` | Batch call weight | lb DM | [Eq. 4 (4.1)](2_formulas.md#eq-4-thesis-eq-41-batch-weight) | $BW^{call}$; $W_i^{call}$ |
 | `error_by_weight_pct` | Batch-level weight error | % | [Eq. 7 (4.4)](2_formulas.md#eq-7-thesis-eq-44-batch-weight-error) | $E_{BW}$; $BW^{actual}$, $BW^{call}$ |
-| `refusals` | Dry feed refused (weighback) for the formula, summed across pens unless `--group-by-pen`. Blank until refusals are configured (see `HANDOFF.md`). | lb DM | [S4.4](2_formulas.md#s44-refusals-per-formula) | $R$ |
+| `refusals` | Dry feed refused (weighback) for the formula, summed across pens unless `--group-by-pen`. Blank until refusals are configured (see [status.md](../status.md#adding-feed-refusals)). | lb DM | [S4.4](2_formulas.md#s44-refusals-per-formula) | $R$ |
 | `intake` | Dry feed actually eaten: batch actual weight minus refusals | lb DM | [P4.2](2_formulas.md#p42-intake) | $I$; $BW^{actual}$, $R$ |
 
 ## `chapter4_nutrient_delivery_by_ingredient`

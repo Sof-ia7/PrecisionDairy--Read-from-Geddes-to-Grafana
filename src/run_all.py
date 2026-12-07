@@ -99,7 +99,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument("--nutrient-table", type=Path, default=env_path("CH4_NUTRIENT_TABLE", "/data/nutrient-table.csv"))
     parser.add_argument("--chapter4-output-dir", type=Path, default=env_path("CH4_OUTPUT_DIR", "/outputs/chapter4"))
     parser.add_argument("--ingredient-map", type=Path, default=env_path("CH4_INGREDIENT_MAP", "") if os.getenv("CH4_INGREDIENT_MAP") else None)
-    # Feed refusals: blank until the real file and column are known (see HANDOFF.md).
+    # Feed refusals: blank until the real file and column are known (see docs/status.md).
     parser.add_argument("--refusals-path", type=Path, default=Path(os.environ["CH4_REFUSALS_PATH"]) if os.getenv("CH4_REFUSALS_PATH") else None)
     parser.add_argument("--refusals-column", default=os.getenv("CH4_REFUSALS_COLUMN"))
     parser.add_argument("--chapter4-start-date", default=os.getenv("CH4_START_DATE"))
