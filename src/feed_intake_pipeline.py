@@ -6,32 +6,22 @@ Feeding accuracy, nutrient errors and feed refusals/intake (thesis Chapter 4).
 
 This module converts notebook-style feed-traits calculations into a reusable,
 container-ready Python pipeline. It reads TMR Tracker feed-intake records and a
-nutrient table, computes feeding-accuracy outputs, writes CSV backup files, and
-can optionally write the outputs to PostgreSQL for Grafana/dashboard use.
+nutrient table, computes feeding-accuracy outputs and writes them as CSV files.
+Loading into PostgreSQL is done separately by load_chapter_outputs_to_postgres.py.
 
 Default container paths:
     Feed intake files:   /data/feed-intake
     Nutrient table:      /data/nutrient-table.csv
     CSV outputs:         /outputs/chapter4
-
-Expected PostgreSQL environment variables, when --write-postgres is used:
-    POSTGRES_HOST
-    POSTGRES_PORT
-    POSTGRES_DB
-    POSTGRES_USER
-    POSTGRES_PASSWORD
-    POSTGRES_SCHEMA
 """
 
 from __future__ import annotations
 
 import argparse
 import logging
-import os
 import re
 from pathlib import Path
 from typing import Any, Dict, Iterable, Mapping, Optional
-from urllib.parse import quote_plus
 
 import numpy as np
 import pandas as pd
@@ -54,15 +44,6 @@ DEFAULT_OUTPUT_DIR = Path("/outputs/chapter4")
 # ---------------------------------------------------------------------------
 DEFAULT_REFUSALS_PATH: Optional[Path] = None
 DEFAULT_REFUSALS_COLUMN: Optional[str] = None
-
-POSTGRES_TABLE_NAMES: Dict[str, str] = {
-    "filtered_feed_intake": "chapter4_filtered_feed_intake",
-    "dry_weight_participation": "chapter4_dry_weight_participation",
-    "weight_difference_ing": "chapter4_weight_difference_ing",
-    "error_by_weight": "chapter4_error_by_weight",
-    "nutrient_delivery_by_ingredient": "chapter4_nutrient_delivery_by_ingredient",
-    "nutrient_error_by_formula": "chapter4_nutrient_error_by_formula",
-}
 
 # Ordered phrase rules are applied before the generic first-three-character rule.
 # Keep this mapping small and transparent; add farm-specific changes through
@@ -265,11 +246,14 @@ def safe_percent(numerator: pd.Series | np.ndarray, denominator: pd.Series | np.
     """Compute numerator / denominator * 100 with NaN when denominator is zero/missing."""
     numerator_array = np.asarray(numerator, dtype="float64")
     denominator_array = np.asarray(denominator, dtype="float64")
-    return np.where(
-        np.isfinite(denominator_array) & (denominator_array != 0),
-        numerator_array / denominator_array * 100.0,
-        np.nan,
-    )
+    # np.where evaluates the division everywhere; the bad cells are replaced by NaN
+    # below, so the "invalid value encountered in divide" warning is only noise.
+    with np.errstate(divide="ignore", invalid="ignore"):
+        return np.where(
+            np.isfinite(denominator_array) & (denominator_array != 0),
+            numerator_array / denominator_array * 100.0,
+            np.nan,
+        )
 
 
 def find_column(
@@ -1013,72 +997,6 @@ def write_csv_outputs(tables: Mapping[str, pd.DataFrame], output_dir: str | Path
         LOGGER.info("Wrote %s rows to %s", len(table), csv_path)
 
 
-def build_postgres_engine_from_env():
-    """Build a SQLAlchemy engine from POSTGRES_* environment variables."""
-    from sqlalchemy import create_engine
-
-    required = [
-        "POSTGRES_HOST",
-        "POSTGRES_PORT",
-        "POSTGRES_DB",
-        "POSTGRES_USER",
-        "POSTGRES_PASSWORD",
-    ]
-    missing = [name for name in required if not os.getenv(name)]
-    if missing:
-        raise EnvironmentError(
-            "Missing PostgreSQL environment variable(s): " + ", ".join(missing)
-        )
-
-    user = quote_plus(os.environ["POSTGRES_USER"])
-    password = quote_plus(os.environ["POSTGRES_PASSWORD"])
-    host = os.environ["POSTGRES_HOST"]
-    port = os.environ["POSTGRES_PORT"]
-    database = os.environ["POSTGRES_DB"]
-    url = f"postgresql+psycopg2://{user}:{password}@{host}:{port}/{database}"
-    return create_engine(url, pool_pre_ping=True)
-
-
-def write_tables_to_postgres(
-    tables: Mapping[str, pd.DataFrame],
-    *,
-    table_names: Mapping[str, str] = POSTGRES_TABLE_NAMES,
-    if_exists: str = "replace",
-    schema: Optional[str] = None,
-    chunksize: int = 10000,
-) -> None:
-    """Write output tables to PostgreSQL using pandas.to_sql()."""
-    from sqlalchemy import text
-
-    if if_exists not in {"fail", "replace", "append"}:
-        raise ValueError("if_exists must be one of: fail, replace, append")
-
-    engine = build_postgres_engine_from_env()
-    schema_name = schema if schema is not None else os.getenv("POSTGRES_SCHEMA")
-
-    with engine.begin() as connection:
-        if schema_name:
-            connection.execute(text(f'CREATE SCHEMA IF NOT EXISTS "{schema_name}"'))
-
-    for key, table in tables.items():
-        sql_table_name = table_names.get(key, key)
-        LOGGER.info(
-            "Writing %s rows to PostgreSQL table %s%s",
-            len(table),
-            f"{schema_name}." if schema_name else "",
-            sql_table_name,
-        )
-        table.to_sql(
-            sql_table_name,
-            con=engine,
-            schema=schema_name,
-            if_exists=if_exists,
-            index=False,
-            method="multi",
-            chunksize=chunksize,
-        )
-
-
 def run_pipeline(
     feed_intake_path: str | Path = DEFAULT_FEED_INTAKE_PATH,
     nutrient_table_path: str | Path = DEFAULT_NUTRIENT_TABLE_PATH,
@@ -1091,14 +1009,9 @@ def run_pipeline(
     end_date: Optional[str] = None,
     group_by_pen: bool = False,
     write_csv: bool = True,
-    write_postgres: bool = False,
-    postgres_if_exists: str = "replace",
-    postgres_schema: Optional[str] = None,
 ) -> dict[str, pd.DataFrame]:
     """
-    Run the complete Feed intake pipeline.
-
-Feeding accuracy, nutrient errors and feed refusals/intake (thesis Chapter 4).
+    Run the complete feed intake pipeline.
 
     Returns a dictionary of pandas DataFrames keyed by output name.
     """
@@ -1153,13 +1066,6 @@ Feeding accuracy, nutrient errors and feed refusals/intake (thesis Chapter 4).
 
     if write_csv:
         write_csv_outputs(tables, output_dir)
-
-    if write_postgres:
-        write_tables_to_postgres(
-            tables,
-            if_exists=postgres_if_exists,
-            schema=postgres_schema,
-        )
 
     return tables
 
@@ -1218,22 +1124,6 @@ def build_arg_parser() -> argparse.ArgumentParser:
         help="Do not write CSV backup outputs.",
     )
     parser.add_argument(
-        "--write-postgres",
-        action="store_true",
-        help="Write all output tables to PostgreSQL using POSTGRES_* environment variables.",
-    )
-    parser.add_argument(
-        "--postgres-if-exists",
-        choices=["fail", "replace", "append"],
-        default="replace",
-        help="Behavior when PostgreSQL tables already exist. Default: replace.",
-    )
-    parser.add_argument(
-        "--postgres-schema",
-        default=None,
-        help="Optional PostgreSQL schema override. If omitted, POSTGRES_SCHEMA is used.",
-    )
-    parser.add_argument(
         "--log-level",
         default="INFO",
         choices=["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"],
@@ -1262,9 +1152,6 @@ def main(argv: Optional[list[str]] = None) -> int:
         end_date=args.end_date,
         group_by_pen=args.group_by_pen,
         write_csv=not args.no_csv,
-        write_postgres=args.write_postgres,
-        postgres_if_exists=args.postgres_if_exists,
-        postgres_schema=args.postgres_schema,
     )
     return 0
 

@@ -48,8 +48,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import logging
 import re
-import sys
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Iterable, Optional
@@ -57,6 +57,8 @@ from typing import Iterable, Optional
 import numpy as np
 import pandas as pd
 from scipy import stats
+
+LOGGER = logging.getLogger(__name__)
 
 
 # -----------------------------------------------------------------------------
@@ -122,6 +124,12 @@ class PipelineOutputs:
 # -----------------------------------------------------------------------------
 # Utility functions
 # -----------------------------------------------------------------------------
+
+def mode_or_na(x: pd.Series):
+    """Most frequent non-missing value (the first one on a tie), or NA if there is none."""
+    mode = x.mode(dropna=True)
+    return mode.iloc[0] if not mode.empty else pd.NA
+
 
 def snake_case_columns(columns: Iterable[object]) -> list[str]:
     """Convert column labels to snake_case while keeping them readable."""
@@ -448,7 +456,7 @@ def load_weights_csv(
         .agg(
             weight=("weight", "mean"),
             weight_date=("weight_date", "max"),
-            weight_group=("weight_group", lambda x: x.mode(dropna=True).iloc[0] if not x.mode(dropna=True).empty else pd.NA),
+            weight_group=("weight_group", mode_or_na),
         )
         .copy()
     )
@@ -462,10 +470,6 @@ def load_weights_csv(
 def cow_month_group_from_afi(afi: pd.DataFrame) -> pd.DataFrame:
     """One row per cow-month with the most frequent Afimilk group and average DIM."""
     require_columns(afi, ["animal_id", "year", "month_num", "group", "dim"], "afi")
-
-    def mode_or_na(x: pd.Series):
-        mode = x.mode(dropna=True)
-        return mode.iloc[0] if not mode.empty else pd.NA
 
     out = (
         afi.groupby(["animal_id", "year", "month_num"], as_index=False)
@@ -749,14 +753,10 @@ def summarize_per_cow_daily_yield(afi: pd.DataFrame, confidence_level: float = 0
         .agg(
             daily_yield=("daily_yield", "mean"),
             dim=("dim", "mean"),
-            group=("group", lambda x: x.mode(dropna=True).iloc[0] if not x.mode(dropna=True).empty else pd.NA),
+            group=("group", mode_or_na),
         )
         .copy()
     )
-
-    def mode_or_na(x: pd.Series):
-        mode = x.mode(dropna=True)
-        return mode.iloc[0] if not mode.empty else pd.NA
 
     out = (
         daily.groupby("animal_id", as_index=False)
@@ -822,7 +822,7 @@ def run_pipeline(
     afi_dir: Path = Path("/data/afi"),
     output_dir: Path = Path("/outputs/chapter3"),
     weights_csv: Optional[Path] = Path("/data/allWeights.csv"),
-    start_date: Optional[str] = "2024-05-01",
+    start_date: Optional[str] = None,
     confidence_level: float = 0.80,
     weight_year: Optional[int] = None,
     recursive: bool = False,
@@ -979,12 +979,23 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--recursive", action="store_true", help="Read parquet files recursively under --afi-dir.")
     parser.add_argument("--write-parquet", action="store_true", help="Also write parquet copies of each output table.")
+    parser.add_argument(
+        "--log-level",
+        default="INFO",
+        choices=["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"],
+        help="Logging level. Default: INFO.",
+    )
     return parser
 
 
 def main(argv: Optional[list[str]] = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
+
+    logging.basicConfig(
+        level=getattr(logging, args.log_level),
+        format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+    )
 
     if not (0 < args.confidence < 1):
         parser.error("--confidence must be between 0 and 1, e.g. 0.80")
@@ -1000,15 +1011,15 @@ def main(argv: Optional[list[str]] = None) -> int:
             recursive=args.recursive,
             write_parquet=args.write_parquet,
         )
-    except Exception as exc:  # noqa: BLE001 - CLI should print a readable error.
-        print(f"ERROR: {exc}", file=sys.stderr)
+    except Exception as exc:  # noqa: BLE001 - CLI should log a readable error.
+        LOGGER.error("%s", exc)
         return 1
 
-    print("Chapter 3 pipeline complete. Files written:")
+    LOGGER.info("Milk yield pipeline complete. Files written:")
     for label, path in outputs.__dict__.items():
         if label == "output_dir" or path is None:
             continue
-        print(f"  - {label}: {path}")
+        LOGGER.info("  - %s: %s", label, path)
     return 0
 
 
