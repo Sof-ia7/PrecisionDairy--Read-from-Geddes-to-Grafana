@@ -79,6 +79,29 @@ Three containers: the **pipeline** (this repo's image) runs once a day and exits
 
 ---
 
+## What is in each folder
+
+| Folder / file | What is inside |
+|---|---|
+| `src/` | The pipeline code. `milk_yield_pipeline.py` (milk yield, days in milk, body weight), `feed_intake_pipeline.py` (feeding accuracy, nutrient errors, feed refusals/intake), `run_all.py` (runs both, then loads the database; this is what the container runs), `load_chapter_outputs_to_postgres.py` (loads the output CSVs into PostgreSQL) |
+| `tests/` | Automatic tests (`test_pipeline.py`), the synthetic-data generator (`make_sample_data.py`) and the dashboard checks (`check_dashboard_sql.py`, `check_grafana_panels.py`) |
+| `grafana/` | The four dashboards. `build_dashboards.py` creates them (edit this, not the JSON); `dashboards/` holds the generated JSON; `provisioning/` tells Grafana where the database and dashboards are |
+| `postgres/init/` | Database setup that runs once on first start: creates the `dairy` schema and the read-only user Grafana uses |
+| `deploy/` | Kubernetes files for the Geddes cluster: database, daily pipeline job, Grafana. Fill in the `REPLACE` markers first. `templates/` has a password template (never commit real passwords) |
+| `docs/` | Documentation: `getting-started.md` (step by step), `status.md` (done, missing, refusals setup), `deploy.md` (cluster deployment), `reference.md` (inputs, outputs, tables, glossary), `paper-to-code.md` (paper equations, tables and figures → code) |
+| `docs/data_dictionary/` | Every output column (`1_tables.md`), every formula (`2_formulas.md`) and every math symbol (`3_math_terms.md`) |
+| `.github/workflows/` | CI: runs the tests and builds the container image on every pull request and push to `main`; publishes the image for pushes to `main` and version tags |
+| `Containerfile` | Recipe for the pipeline container image (Python 3.11) |
+| `compose.yaml` | Runs the database, pipeline and Grafana together on your laptop (`make up`) |
+| `Makefile` | Shortcuts: `make help` lists them |
+| `dairy.env.example` | Template for your settings and passwords; copy it to `dairy.env` (never committed) |
+| `requirements.txt` | Python packages the pipeline needs |
+| `LICENSE`, `CITATION.cff` | License and how to cite the paper |
+
+`sample_data/` and `outputs/` are created on your computer by `make sample-data` / `make up` and are not in GitHub (`.gitignore`).
+
+---
+
 ## Quickstart (about 5 minutes, no cluster needed)
 
 Needs Podman (or Docker), Python 3 and make.
