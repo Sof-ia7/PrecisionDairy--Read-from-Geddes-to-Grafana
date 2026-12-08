@@ -49,7 +49,7 @@
     {
       "title": "Weather (ThingsBoard)",
       "type": "link",
-      "url": "https://REPLACE-WITH-THINGSBOARD-WEATHER-DASHBOARD-URL",
+      "url": "https://things.iot.ag.purdue.edu:8080/dashboard/19c03a10-7aa7-11ef-a5a5-f1b58aedd4e5?publicId=f38b7aa0-980b-11ed-bd32-ed7bfd2cd7b2",
       "targetBlank": true,
       "icon": "external link"
     }
@@ -188,7 +188,7 @@
       },
       "options": {
         "mode": "markdown",
-        "content": "Barn and outdoor temperature/humidity are on the [ThingsBoard weather dashboard](https://REPLACE-WITH-THINGSBOARD-WEATHER-DASHBOARD-URL) (managed by Purdue IT)."
+        "content": "Barn and outdoor temperature/humidity are on the [ThingsBoard weather dashboard](https://things.iot.ag.purdue.edu:8080/dashboard/19c03a10-7aa7-11ef-a5a5-f1b58aedd4e5?publicId=f38b7aa0-980b-11ed-bd32-ed7bfd2cd7b2) (managed by Purdue IT)."
       }
     }
   ]

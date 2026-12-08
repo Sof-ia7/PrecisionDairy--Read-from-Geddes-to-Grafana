@@ -41,6 +41,8 @@ Everything runs in **containers**, packaged software that runs the same way on a
 | **Feeding Accuracy** | a recipe + dates | how far each ingredient, each batch, and the ration's protein/fiber/starch were from what the nutritionist planned |
 | **Milk Yield, Nutrient Variation & Temperature** | a group, a recipe + dates | milk yield next to feeding errors, plus a link to the weather dashboard |
 
+**Weather is a link, not pipeline data.** Barn and outdoor temperature/humidity stay on the [Purdue IT ThingsBoard weather dashboard](https://things.iot.ag.purdue.edu:8080/dashboard/19c03a10-7aa7-11ef-a5a5-f1b58aedd4e5?publicId=f38b7aa0-980b-11ed-bd32-ed7bfd2cd7b2). The pipeline does not read, store or calculate weather data; the combined dashboard only links to it.
+
 ---
 
 ## How it works

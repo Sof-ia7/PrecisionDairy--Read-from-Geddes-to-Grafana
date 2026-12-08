@@ -22,8 +22,8 @@ OUT_DIR = Path(__file__).resolve().parent / "dashboards"
 DS = {"type": "grafana-postgresql-datasource", "uid": "dairy-pg"}
 SCHEMA = "dairy"
 
-# Placeholder: replace with the real ThingsBoard weather dashboard URL.
-WEATHER_URL = "https://REPLACE-WITH-THINGSBOARD-WEATHER-DASHBOARD-URL"
+# Public ThingsBoard weather dashboard (run by Purdue IT). Weather is only linked, not processed.
+WEATHER_URL = "https://things.iot.ag.purdue.edu:8080/dashboard/19c03a10-7aa7-11ef-a5a5-f1b58aedd4e5?publicId=f38b7aa0-980b-11ed-bd32-ed7bfd2cd7b2"
 
 
 def query_var(name: str, label: str, sql: str) -> dict:

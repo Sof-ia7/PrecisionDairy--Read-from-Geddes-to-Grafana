@@ -18,6 +18,7 @@ Equation and table numbers: [paper-to-code.md](paper-to-code.md). Every column: 
   - **Batches:** the total batch weight error.
   - **Nutrients:** how those errors change the ration's **crude protein, NDF and starch** (Eq. 4–12 (thesis Eq. 4.1–4.9)).
   - **Feed refusals and intake:** in the code but off until configured; see [status.md](status.md#adding-feed-refusals).
+- **Weather:** not processed. The combined dashboard links to the Purdue IT ThingsBoard weather dashboard (`WEATHER_URL` in `grafana/build_dashboards.py`); no weather data goes through this pipeline or the database.
 - **Deliberately not done:** filling in missing values, removing outliers, alerts.
 
 ## Repository map

@@ -32,8 +32,7 @@ Every `REPLACE` in `deploy/` corresponds to one of these.
 | 4 | **Real path of the nutrient table.** The nutritionist keeps it as Excel with macros on the farm computer, so a CSV (or the xlsx) must reach the Depot. | `CH4_NUTRIENT_TABLE` | nutritionist / farm |
 | 5 | Namespace name, Ceph **storage class** names, resource quota | all `storageClassName`, `kubectl` context | visible in Rancher once logged in |
 | 6 | **Ingress** class and host name for Grafana. Should farm staff reach it off campus? | `deploy/30-grafana.yaml` | RCAC |
-| 7 | ThingsBoard weather dashboard URL | `WEATHER_URL` in `grafana/build_dashboards.py` | Purdue IT |
-| 8a | **Real path and column header of the feed refusals (weighbacks)**. Does not block deployment, but no intake values exist until it is set. | `CH4_REFUSALS_PATH`, `CH4_REFUSALS_COLUMN` (see ["Adding feed refusals"](#adding-feed-refusals)) | PASDE team / farm |
+| 7 | **Real path and column header of the feed refusals (weighbacks)**. Does not block deployment, but no intake values exist until it is set. | `CH4_REFUSALS_PATH`, `CH4_REFUSALS_COLUMN` (see ["Adding feed refusals"](#adding-feed-refusals)) | PASDE team / farm |
 | 8 | Real column names of the input files. The code recognizes many variants, but real files were never tested here. | none, unless a run fails | first real run |
 
 The only path known for sure is Afimilk: `/depot/agpasde/data/Reference/purdue/asrec/dairy/afimilk-daily`.
