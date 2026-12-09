@@ -22,7 +22,7 @@ SRC = ROOT / "src"
 sys.path.insert(0, str(SRC))
 sys.path.insert(0, str(ROOT / "tests"))
 
-import chapter4_feed_pipeline as ch4  # noqa: E402
+import feed_intake_pipeline as ch4  # noqa: E402
 import load_chapter_outputs_to_postgres as loader  # noqa: E402
 import make_sample_data  # noqa: E402
 
@@ -121,6 +121,37 @@ def test_formula_nutrient_error_follows_equations_4_7_to_4_9(outputs: Path) -> N
     assert formula["total_protein_error_pct"] == pytest.approx((act_c - call_c) / call_c * 100)
 
 
+def test_missing_nutrient_dm_pct_reports_share_without_changing_math() -> None:
+    delivery = pd.DataFrame(
+        {
+            "feeding_date": ["2025-12-16"] * 3,
+            "recipe_display_name": ["R1"] * 3,
+            "dry_call_weight": [60.0, 30.0, 10.0],
+            "dry_actual_weight": [60.0, 30.0, 10.0],
+            "protein_pct": [10.0, 20.0, np.nan],  # third ingredient has no nutrient row
+            "andfom_pct": [30.0, 10.0, np.nan],
+            "starch_pct": [20.0, 5.0, np.nan],
+        }
+    )
+    for n in ("protein", "andfom", "starch"):
+        delivery[f"call_{n}"] = delivery["dry_call_weight"] * delivery[f"{n}_pct"] / 100
+        delivery[f"actual_{n}"] = delivery["dry_actual_weight"] * delivery[f"{n}_pct"] / 100
+    by_weight = pd.DataFrame(
+        {"feeding_date": ["2025-12-16"], "recipe_display_name": ["R1"],
+         "dry_call_weight_sum": [100.0], "dry_actual_weight_sum": [100.0]}
+    )
+    row = ch4.calculate_nutrient_error_by_formula(delivery, by_weight).iloc[0]
+    assert row["missing_nutrient_dm_pct"] == pytest.approx(10.0)
+    # Unchanged math: the denominator is still the full batch DM (100), not 90.
+    assert row["actual_protein_pct_dm"] == pytest.approx((6.0 + 6.0) / 100 * 100)
+
+
+def test_nutrient_error_table_has_missing_dm_column(outputs: Path) -> None:
+    formula = pd.read_csv(outputs / "chapter4" / "nutrient_error_by_formula.csv")
+    assert "missing_nutrient_dm_pct" in formula.columns
+    assert (formula["missing_nutrient_dm_pct"].fillna(0) >= 0).all()
+
+
 # --- Chapter 3: statistics framework (equations 3.2-3.5) ---------------------
 
 def test_daily_group_summary_and_80pct_ci(outputs: Path) -> None:
@@ -135,6 +166,29 @@ def test_daily_group_summary_and_80pct_ci(outputs: Path) -> None:
     assert row["Avg Daily Yield"] == pytest.approx(sub.mean())
     assert row["CI Lower"] == pytest.approx(sub.mean() - t * se)
     assert row["CI Upper"] == pytest.approx(sub.mean() + t * se)
+
+
+def test_weight_group_summary_and_80pct_ci(outputs: Path) -> None:
+    cow_month = pd.read_csv(outputs / "chapter3" / "cow_month_weight.csv")
+    summary = pd.read_csv(outputs / "chapter3" / "table_3_5_weight_group.csv")
+    multi = summary[summary["N Animals"] >= 2]
+    assert not multi.empty
+    row = multi.iloc[0]
+    sub = cow_month[
+        (cow_month["Year"] == row["Year"])
+        & (cow_month["Month Num"] == row["Month Num"])
+        & (cow_month["Group"] == row["Group"])
+    ].drop_duplicates(subset=["Farm Animal ID"])["Weight"]
+    n = len(sub)
+    se = sub.std(ddof=1) / np.sqrt(n)
+    t = stats.t.ppf(1 - 0.20 / 2, n - 1)
+    assert row["N Animals"] == n
+    assert row["Avg Weight"] == pytest.approx(sub.mean())
+    assert row["CI Lower"] == pytest.approx(sub.mean() - t * se)
+    assert row["CI Upper"] == pytest.approx(sub.mean() + t * se)
+    # Same rule as milk yield: no interval for a single animal.
+    single = summary[summary["N Animals"] < 2]
+    assert single["CI Lower"].isna().all() and single["CI Upper"].isna().all()
 
 
 def test_weights_are_monthly_not_interpolated(outputs: Path) -> None:

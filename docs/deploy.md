@@ -2,7 +2,7 @@
 
 Geddes runs **Kubernetes managed by Rancher**. You need a Purdue account with access to a Geddes **namespace**. Within your own namespace you can deploy everything yourself through the Rancher UI or `kubectl`; IT does not need to do it for you.
 
-Before starting, fill in every `REPLACE` placeholder in `deploy/`. [HANDOFF.md](HANDOFF.md) explains where each value comes from.
+Before starting, fill in every `REPLACE` placeholder in `deploy/`. [status.md](status.md#2-missing-information-blocking-deployment) explains where each value comes from.
 
 ---
 
@@ -74,7 +74,7 @@ kubectl get pods -w               # wait for postgres-0 and grafana-* to be Runn
 kubectl create job --from=cronjob/pipeline first-run
 kubectl logs -f job/first-run
 ```
-Expect "Chapter 3 pipeline complete", "Wrote N rows" for Chapter 4, "Loaded N rows into dairy.…" and "Workflow complete". If it fails, see Troubleshooting below.
+Expect "Milk yield pipeline complete", "Wrote N rows" for Chapter 4, "Loaded N rows into dairy.…" and "Workflow complete". If it fails, see Troubleshooting below.
 
 Check the tables:
 ```bash
@@ -89,8 +89,8 @@ Log in with `GF_SECURITY_ADMIN_*`. The four dashboards are in the **Precision Da
 
 ## 7. Updating
 - **Code:** push to `main` → CI builds `sha-<commit>` → set that tag in the CronJob → `kubectl apply -f deploy/20-pipeline-cronjob.yaml`.
-- **Dashboards:** edit `grafana/build_dashboards.py` → `python grafana/build_dashboards.py` → step 3 (last command) → restart Grafana.
-- **Nutrient table:** the nutritionist updates the Excel file. A CSV version must reach the path mounted as `CH4_NUTRIENT_TABLE`. See HANDOFF.md.
+- **Dashboards:** edit `grafana/build_dashboards.py` → `make dashboards` → step 3 (last command) → restart Grafana.
+- **Nutrient table:** the nutritionist updates the Excel file. A CSV version must reach the path mounted as `CH4_NUTRIENT_TABLE`. See [status.md](status.md).
 
 ## Troubleshooting
 | Symptom | Likely cause |

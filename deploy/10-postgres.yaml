@@ -72,5 +72,5 @@ spec:
             claimName: postgres-data
         - name: init
           configMap:
-            name: postgres-init        # created from postgres/init/ (see DEPLOY.md)
+            name: postgres-init        # created from postgres/init/ (see docs/deploy.md)
             defaultMode: 0555

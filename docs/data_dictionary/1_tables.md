@@ -2,6 +2,8 @@
 
 Every column of every **output table** written by the pipeline (Chapter 3 and Chapter 4). Input files are not covered.
 
+Paper numbers come first, thesis numbers in brackets. Map of paper items to code: [paper-to-code](../paper-to-code.md).
+
 Part of a set of three dictionaries:
 
 | Dictionary | What it answers |
@@ -26,7 +28,7 @@ Part of a set of three dictionaries:
 Source data: Afimilk daily files (milk yield, DIM, group) and the PCDart body-weight file.
 Confidence level: 80 % by default (`CH3_CONFIDENCE_LEVEL`).
 
-## `chapter3_yield_and_dim` (thesis Table 3.1)
+## `chapter3_yield_and_dim` (thesis Table 3.1; not in the paper)
 
 CSV file: `table_3_1_yield_and_dim.csv`. One row per cow per day: the cleaned Afimilk records.
 
@@ -39,7 +41,7 @@ CSV file: `table_3_1_yield_and_dim.csv`. One row per cow per day: the cleaned Af
 | Run Date Time | `run_date_time` | When Afimilk produced the record, if the file has it | date-time | — | — |
 | Yield | `yield` | Daily milk yield of the cow | lb/day | [S3.1](2_formulas.md#s31-daily-milk-yield) | $Y_{r,g,d}$ |
 
-## `chapter3_dim_weights_merged` (thesis Table 3.2)
+## `chapter3_dim_weights_merged` (thesis Table 3.2; not in the paper)
 
 CSV file: `table_3_2_dim_weights_merged.csv`. Only produced when the body-weight file is given. One row per cow per day, with that cow's **monthly** weight repeated on every day of the month (daily weights are not interpolated).
 
@@ -50,7 +52,7 @@ CSV file: `table_3_2_dim_weights_merged.csv`. Only produced when the body-weight
 | DIM | `dim` | Days in milk on that day | days | — | $DIM_{r,g,d}$ |
 | Weight | `weight` | Body weight of the cow for that month | lb | [S3.3](2_formulas.md#s33-cow-month-body-weight) | $W_{r,g,m}$ |
 
-## `chapter3_yield_group_day` (thesis Table 3.3)
+## `chapter3_yield_group_day` (paper Table 1, thesis Table 3.3)
 
 CSV file: `table_3_3_yield_group_day.csv`. One row per group per day ($u = (g,d)$).
 
@@ -72,7 +74,7 @@ CSV file: `table_3_3_yield_group_day.csv`. One row per group per day ($u = (g,d)
 
 > Note: the thesis says the same statistics were also applied to DIM. The code only outputs the **mean** DIM; the STD, SE and CI columns are for milk yield only.
 
-## `chapter3_animal_month_yield` (first stage of thesis Table 3.4)
+## `chapter3_animal_month_yield` (first stage of paper Table 2, thesis Table 3.4)
 
 CSV file: `animal_month_yield.csv`. One row per cow per group per month. A cow that changed group during a month has one row for each group.
 
@@ -89,7 +91,7 @@ CSV file: `animal_month_yield.csv`. One row per cow per group per month. A cow t
 | First Day | `first_day` | First day with a record that month | date | — | $d$ |
 | Last Day | `last_day` | Last day with a record that month | date | — | $d$ |
 
-## `chapter3_yield_group_month` (thesis Table 3.4)
+## `chapter3_yield_group_month` (paper Table 2, thesis Table 3.4)
 
 CSV file: `table_3_4_yield_group_month.csv`. One row per group per month ($u = (g,m)$). Built from `chapter3_animal_month_yield`: each cow counts once, with its monthly mean.
 
@@ -107,7 +109,7 @@ CSV file: `table_3_4_yield_group_month.csv`. One row per group per month ($u = (
 | CI Lower | `ci_lower` | Lower limit of the 80 % confidence interval | lb/day | [3.5](2_formulas.md#35-confidence-interval) | $CI_{M,u}$ |
 | CI Upper | `ci_upper` | Upper limit of the 80 % confidence interval | lb/day | [3.5](2_formulas.md#35-confidence-interval) | $CI_{M,u}$ |
 
-## `chapter3_cow_month_weight` (intermediate for thesis Table 3.5)
+## `chapter3_cow_month_weight` (intermediate for paper Table 3, thesis Table 3.5)
 
 CSV file: `cow_month_weight.csv`. Only produced when the body-weight file is given. One row per cow per month that has both Afimilk records and a body weight.
 
@@ -126,7 +128,7 @@ CSV file: `cow_month_weight.csv`. Only produced when the body-weight file is giv
 | Weight Date | `weight_date` | Latest weighing date that month (blank if the file only has months) | date | [S3.3](2_formulas.md#s33-cow-month-body-weight) | — |
 | weight_group | `weight_group` | Group recorded in the weight file, if any | — | [S3.2](2_formulas.md#s32-group-label-mapping) | — |
 
-## `chapter3_weight_group` (thesis Table 3.5)
+## `chapter3_weight_group` (paper Table 3, thesis Table 3.5)
 
 CSV file: `table_3_5_weight_group.csv`. Only produced when the body-weight file is given. One row per group per month ($u = (g,m)$).
 
@@ -140,10 +142,11 @@ CSV file: `table_3_5_weight_group.csv`. Only produced when the body-weight file 
 | Avg Weight | `avg_weight` | Mean body weight of the group | lb | [3.8](2_formulas.md#38-group-month-mean-body-weight) | $\bar{W}_{g,m}$; $W_{r,g,m}$, $n_{g,m}$ |
 | Weight STD | `weight_std` | Sample standard deviation of body weight | lb | [3.3](2_formulas.md#33-sample-standard-deviation) | $s_{M,u}$ with $M = W$; $W_{r,g,m}$, $\bar{W}_{g,m}$, $n_{g,m}$ |
 | SE | `se` | Standard error of the mean weight | lb | [3.4](2_formulas.md#34-standard-error) | $SE_{M,u}$; $s_{M,u}$, $n_{g,m}$ |
+| T Value | `t_value` | t critical value (blank when fewer than 2 cows) | — | [3.5](2_formulas.md#35-confidence-interval) | $t_{1-\alpha/2,\,n_u-1}$; $\alpha$, $n_{g,m}$ |
+| CI Lower | `ci_lower` | Lower limit of the 80 % confidence interval of mean body weight | lb | [3.5](2_formulas.md#35-confidence-interval) | $CI_{M,u}$; $\bar{W}_{g,m}$, $t$, $SE_{M,u}$ |
+| CI Upper | `ci_upper` | Upper limit of the 80 % confidence interval of mean body weight | lb | [3.5](2_formulas.md#35-confidence-interval) | $CI_{M,u}$; $\bar{W}_{g,m}$, $t$, $SE_{M,u}$ |
 
-> Note: thesis Table 3.5 shows CI Lower / CI Upper for body weight, but the code does **not** compute a confidence interval for weight (no T Value, CI Lower or CI Upper columns).
-
-## `chapter3_yield_per_cow` (thesis §3.3.5)
+## `chapter3_yield_per_cow` (thesis §3.3.5; per-cow summaries, no paper number)
 
 CSV file: `per_cow_daily_yield_summary.csv`. One row per cow over the whole period ($u = r$). Duplicate records for the same cow and day are averaged first ([S3.5](2_formulas.md#s35-per-cow-daily-records)).
 
@@ -185,21 +188,21 @@ These columns have the same meaning in every table they appear in.
 | `ingredient_code` | Standardized ingredient code used to join to the nutrient table (CSL, HLG, SBM, ...) | — | [S4.1](2_formulas.md#s41-ingredient-code-standardization) | $i$ |
 | `dry_call_weight` | Dry weight of the ingredient the recipe called for | lb DM | — | $W_i^{call}$ |
 | `dry_actual_weight` | Dry weight of the ingredient actually loaded | lb DM | — | $W_i^{actual}$ |
-| `dry_call_weight_sum` | Total called dry weight of the formula (batch call weight) | lb DM | [4.1](2_formulas.md#41-batch-weight) | $BW^{call}$; $W_i^{call}$, $n$ |
-| `dry_actual_weight_sum` | Total actual dry weight of the formula (batch actual weight) | lb DM | [4.1](2_formulas.md#41-batch-weight) | $BW^{actual}$; $W_i^{actual}$, $n$ |
-| `call_pct_participation` | Ingredient's share of the called batch | % DM | [4.2](2_formulas.md#42-ingredient-share-participation) | $W_{\%,i}^{call}$; $W_i^{call}$, $BW^{call}$ |
-| `actual_pct_participation` | Ingredient's share of the actual batch | % DM | [4.2](2_formulas.md#42-ingredient-share-participation) | $W_{\%,i}^{actual}$; $W_i^{actual}$, $BW^{actual}$ |
-| `pct_participation` | Same value as `actual_pct_participation` (name kept from the original notebook) | % DM | [4.2](2_formulas.md#42-ingredient-share-participation) | $W_{\%,i}^{actual}$ |
+| `dry_call_weight_sum` | Total called dry weight of the formula (batch call weight) | lb DM | [Eq. 4 (4.1)](2_formulas.md#eq-4-thesis-eq-41-batch-weight) | $BW^{call}$; $W_i^{call}$, $n$ |
+| `dry_actual_weight_sum` | Total actual dry weight of the formula (batch actual weight) | lb DM | [Eq. 4 (4.1)](2_formulas.md#eq-4-thesis-eq-41-batch-weight) | $BW^{actual}$; $W_i^{actual}$, $n$ |
+| `call_pct_participation` | Ingredient's share of the called batch | % DM | [Eq. 5 (4.2)](2_formulas.md#eq-5-thesis-eq-42-ingredient-share-participation) | $W_{\%,i}^{call}$; $W_i^{call}$, $BW^{call}$ |
+| `actual_pct_participation` | Ingredient's share of the actual batch | % DM | [Eq. 5 (4.2)](2_formulas.md#eq-5-thesis-eq-42-ingredient-share-participation) | $W_{\%,i}^{actual}$; $W_i^{actual}$, $BW^{actual}$ |
+| `pct_participation` | Same value as `actual_pct_participation` (name kept from the original notebook) | % DM | [Eq. 5 (4.2)](2_formulas.md#eq-5-thesis-eq-42-ingredient-share-participation) | $W_{\%,i}^{actual}$ |
 | `source_file` | Input file the row came from | — | — | — |
 | `source_sheet` | Excel sheet the row came from (only for Excel inputs) | — | — | — |
 
-## `chapter4_filtered_feed_intake` (thesis Table 4.1)
+## `chapter4_filtered_feed_intake` (paper Table 4, thesis Table 4.1)
 
 CSV file: `filtered_feed_intake.csv`. One row per ingredient per formula: the cleaned TMR Tracker data with the batch totals and shares added.
 
 Columns: `feeding_date`, `recipe_display_name`, `ingredient_name_raw`, `ingredient_code`, `pen_name`, `dry_call_weight`, `dry_actual_weight`, `dry_actual_weight_sum`, `dry_call_weight_sum`, `pct_participation`, `call_pct_participation`, `actual_pct_participation`, `source_file`, `source_sheet` (Excel only). All are defined in the shared table above.
 
-## `chapter4_dry_weight_participation` (thesis Table 4.3)
+## `chapter4_dry_weight_participation` (paper Table 6, thesis Table 4.3)
 
 CSV file: `dry_weight_participation.csv`. One row per ingredient per formula: each ingredient's share of the mix.
 
@@ -212,11 +215,11 @@ CSV file: `weight_difference_ing.csv`. One row per ingredient per formula: the i
 | Column | Meaning | Unit | Formula | Math terms |
 |---|---|---|---|---|
 | `weight_difference_pct` | Relative error of the ingredient's dry weight: (actual − called) / called × 100. This is the value the thesis tables report. | % | [P4.1](2_formulas.md#p41-direct-ingredient-weight-error) | $E_{W,i}^{direct}$; $W_i^{actual}$, $W_i^{call}$ |
-| `participation_difference_pct` | Relative error of the ingredient's share of the mix, as written in thesis Equation 4.3 | % | [4.3](2_formulas.md#43-ingredient-weight-error-participation-based) | $E_{W,i}$; $W_{\%,i}^{actual}$, $W_{\%,i}^{call}$ |
+| `participation_difference_pct` | Relative error of the ingredient's share of the mix, as written in Eq. 6 (thesis Eq. 4.3) | % | [Eq. 6 (4.3)](2_formulas.md#eq-6-thesis-eq-43-ingredient-weight-error-participation-based) | $E_{W,i}$; $W_{\%,i}^{actual}$, $W_{\%,i}^{call}$ |
 
-> Note: the thesis text defines Equation 4.3 with the shares (`participation_difference_pct`), but its tables match the direct weight error (`weight_difference_pct`). Both are kept so either can be used.
+> Note: the thesis text defines Eq. 6 (thesis Eq. 4.3) with the shares (`participation_difference_pct`), but its tables match the direct weight error (`weight_difference_pct`). Both are kept so either can be used.
 
-## `chapter4_error_by_weight` (thesis Table 4.4)
+## `chapter4_error_by_weight` (paper Table 7, thesis Table 4.4)
 
 CSV file: `error_by_weight.csv`. One row per formula (recipe per day, and per pen with `--group-by-pen`).
 
@@ -225,10 +228,10 @@ CSV file: `error_by_weight.csv`. One row per formula (recipe per day, and per pe
 | `feeding_date` | Feeding day | date | [S4.6](2_formulas.md#s46-dates) | — |
 | `recipe_display_name` | Recipe name | — | — | — |
 | `pen_name` | Pen (only with `--group-by-pen`) | — | — | — |
-| `dry_actual_weight_sum` | Batch actual weight | lb DM | [4.1](2_formulas.md#41-batch-weight) | $BW^{actual}$; $W_i^{actual}$ |
-| `dry_call_weight_sum` | Batch call weight | lb DM | [4.1](2_formulas.md#41-batch-weight) | $BW^{call}$; $W_i^{call}$ |
-| `error_by_weight_pct` | Batch-level weight error | % | [4.4](2_formulas.md#44-batch-weight-error) | $E_{BW}$; $BW^{actual}$, $BW^{call}$ |
-| `refusals` | Dry feed refused (weighback) for the formula, summed across pens unless `--group-by-pen`. Blank until refusals are configured (see `HANDOFF.md`). | lb DM | [S4.4](2_formulas.md#s44-refusals-per-formula) | $R$ |
+| `dry_actual_weight_sum` | Batch actual weight | lb DM | [Eq. 4 (4.1)](2_formulas.md#eq-4-thesis-eq-41-batch-weight) | $BW^{actual}$; $W_i^{actual}$ |
+| `dry_call_weight_sum` | Batch call weight | lb DM | [Eq. 4 (4.1)](2_formulas.md#eq-4-thesis-eq-41-batch-weight) | $BW^{call}$; $W_i^{call}$ |
+| `error_by_weight_pct` | Batch-level weight error | % | [Eq. 7 (4.4)](2_formulas.md#eq-7-thesis-eq-44-batch-weight-error) | $E_{BW}$; $BW^{actual}$, $BW^{call}$ |
+| `refusals` | Dry feed refused (weighback) for the formula, summed across pens unless `--group-by-pen`. Blank until refusals are configured (see [status.md](../status.md#adding-feed-refusals)). | lb DM | [S4.4](2_formulas.md#s44-refusals-per-formula) | $R$ |
 | `intake` | Dry feed actually eaten: batch actual weight minus refusals | lb DM | [P4.2](2_formulas.md#p42-intake) | $I$; $BW^{actual}$, $R$ |
 
 ## `chapter4_nutrient_delivery_by_ingredient`
@@ -241,18 +244,18 @@ CSV file: `nutrient_delivery_by_ingredient.csv`. One row per ingredient per form
 | `protein_pct` | Crude protein content of the ingredient (latest analysis) | % DM | [S4.2](2_formulas.md#s42-latest-nutrient-analysis) | $NCP_{CP,i}$ |
 | `andfom_pct` | Fiber (aNDFom / NDF) content of the ingredient (latest analysis) | % DM | [S4.2](2_formulas.md#s42-latest-nutrient-analysis) | $NCP_{NDF,i}$ |
 | `starch_pct` | Starch content of the ingredient (latest analysis) | % DM | [S4.2](2_formulas.md#s42-latest-nutrient-analysis) | $NCP_{starch,i}$ |
-| `call_protein` | Crude protein the ingredient should have supplied | lb | [4.5](2_formulas.md#45-nutrient-delivered-by-each-ingredient) | $ND_{CP,i}^{call}$; $W_i^{call}$, $NCP_{CP,i}$ |
-| `actual_protein` | Crude protein the ingredient actually supplied | lb | [4.5](2_formulas.md#45-nutrient-delivered-by-each-ingredient) | $ND_{CP,i}^{actual}$; $W_i^{actual}$, $NCP_{CP,i}$ |
-| `protein_error_pct` | Ingredient-level crude protein delivery error | % | [4.6](2_formulas.md#46-ingredient-nutrient-error) | $E_{CP,i}$; $ND_{CP,i}^{actual}$, $ND_{CP,i}^{call}$ |
-| `call_andfom` | Fiber the ingredient should have supplied | lb | [4.5](2_formulas.md#45-nutrient-delivered-by-each-ingredient) | $ND_{NDF,i}^{call}$; $W_i^{call}$, $NCP_{NDF,i}$ |
-| `actual_andfom` | Fiber the ingredient actually supplied | lb | [4.5](2_formulas.md#45-nutrient-delivered-by-each-ingredient) | $ND_{NDF,i}^{actual}$; $W_i^{actual}$, $NCP_{NDF,i}$ |
-| `andfom_error_pct` | Ingredient-level fiber delivery error | % | [4.6](2_formulas.md#46-ingredient-nutrient-error) | $E_{NDF,i}$; $ND_{NDF,i}^{actual}$, $ND_{NDF,i}^{call}$ |
-| `call_starch` | Starch the ingredient should have supplied | lb | [4.5](2_formulas.md#45-nutrient-delivered-by-each-ingredient) | $ND_{starch,i}^{call}$; $W_i^{call}$, $NCP_{starch,i}$ |
-| `actual_starch` | Starch the ingredient actually supplied | lb | [4.5](2_formulas.md#45-nutrient-delivered-by-each-ingredient) | $ND_{starch,i}^{actual}$; $W_i^{actual}$, $NCP_{starch,i}$ |
-| `starch_error_pct` | Ingredient-level starch delivery error | % | [4.6](2_formulas.md#46-ingredient-nutrient-error) | $E_{starch,i}$; $ND_{starch,i}^{actual}$, $ND_{starch,i}^{call}$ |
+| `call_protein` | Crude protein the ingredient should have supplied | lb | [Eq. 8 (4.5)](2_formulas.md#eq-8-thesis-eq-45-nutrient-delivered-by-each-ingredient) | $ND_{CP,i}^{call}$; $W_i^{call}$, $NCP_{CP,i}$ |
+| `actual_protein` | Crude protein the ingredient actually supplied | lb | [Eq. 8 (4.5)](2_formulas.md#eq-8-thesis-eq-45-nutrient-delivered-by-each-ingredient) | $ND_{CP,i}^{actual}$; $W_i^{actual}$, $NCP_{CP,i}$ |
+| `protein_error_pct` | Ingredient-level crude protein delivery error | % | [Eq. 9 (4.6)](2_formulas.md#eq-9-thesis-eq-46-ingredient-nutrient-error) | $E_{CP,i}$; $ND_{CP,i}^{actual}$, $ND_{CP,i}^{call}$ |
+| `call_andfom` | Fiber the ingredient should have supplied | lb | [Eq. 8 (4.5)](2_formulas.md#eq-8-thesis-eq-45-nutrient-delivered-by-each-ingredient) | $ND_{NDF,i}^{call}$; $W_i^{call}$, $NCP_{NDF,i}$ |
+| `actual_andfom` | Fiber the ingredient actually supplied | lb | [Eq. 8 (4.5)](2_formulas.md#eq-8-thesis-eq-45-nutrient-delivered-by-each-ingredient) | $ND_{NDF,i}^{actual}$; $W_i^{actual}$, $NCP_{NDF,i}$ |
+| `andfom_error_pct` | Ingredient-level fiber delivery error | % | [Eq. 9 (4.6)](2_formulas.md#eq-9-thesis-eq-46-ingredient-nutrient-error) | $E_{NDF,i}$; $ND_{NDF,i}^{actual}$, $ND_{NDF,i}^{call}$ |
+| `call_starch` | Starch the ingredient should have supplied | lb | [Eq. 8 (4.5)](2_formulas.md#eq-8-thesis-eq-45-nutrient-delivered-by-each-ingredient) | $ND_{starch,i}^{call}$; $W_i^{call}$, $NCP_{starch,i}$ |
+| `actual_starch` | Starch the ingredient actually supplied | lb | [Eq. 8 (4.5)](2_formulas.md#eq-8-thesis-eq-45-nutrient-delivered-by-each-ingredient) | $ND_{starch,i}^{actual}$; $W_i^{actual}$, $NCP_{starch,i}$ |
+| `starch_error_pct` | Ingredient-level starch delivery error | % | [Eq. 9 (4.6)](2_formulas.md#eq-9-thesis-eq-46-ingredient-nutrient-error) | $E_{starch,i}$; $ND_{starch,i}^{actual}$, $ND_{starch,i}^{call}$ |
 | `nutrient_date` | Date of the nutrient analysis used | date | [S4.2](2_formulas.md#s42-latest-nutrient-analysis) | — |
 
-## `chapter4_nutrient_error_by_formula` (thesis Table 4.5)
+## `chapter4_nutrient_error_by_formula` (paper Table 8, thesis Table 4.5)
 
 CSV file: `nutrient_error_by_formula.csv`. One row per formula: nutrient totals, concentrations and errors for the whole ration.
 
@@ -261,20 +264,21 @@ CSV file: `nutrient_error_by_formula.csv`. One row per formula: nutrient totals,
 | Column | Meaning | Unit | Formula | Math terms |
 |---|---|---|---|---|
 | `feeding_date`, `recipe_display_name`, `pen_name` | Formula identifiers (`pen_name` only with `--group-by-pen`) | — | [S4.5](2_formulas.md#s45-formula-grouping) | — |
-| `dry_call_weight_sum` | Batch call weight | lb DM | [4.1](2_formulas.md#41-batch-weight) | $BW^{call}$ |
-| `dry_actual_weight_sum` | Batch actual weight | lb DM | [4.1](2_formulas.md#41-batch-weight) | $BW^{actual}$ |
-| `call_protein` | Total crude protein the formula called for | lb | [4.7](2_formulas.md#47-formula-nutrient-total) | $ND_{CP}^{call}$; $ND_{CP,i}^{call}$ |
-| `actual_protein` | Total crude protein actually delivered | lb | [4.7](2_formulas.md#47-formula-nutrient-total) | $ND_{CP}^{actual}$; $ND_{CP,i}^{actual}$ |
-| `call_protein_pct_dm` | Crude protein concentration of the called ration | % DM | [4.8](2_formulas.md#48-formula-nutrient-concentration) | $C_{CP}^{call}$; $ND_{CP}^{call}$, $BW^{call}$ |
-| `actual_protein_pct_dm` | Crude protein concentration of the delivered ration | % DM | [4.8](2_formulas.md#48-formula-nutrient-concentration) | $C_{CP}^{actual}$; $ND_{CP}^{actual}$, $BW^{actual}$ |
-| `total_protein_error_pct` | Formula-level crude protein error | % | [4.9](2_formulas.md#49-formula-nutrient-error) | $E_{CP}$; $C_{CP}^{actual}$, $C_{CP}^{call}$ |
-| `call_andfom` | Total fiber the formula called for | lb | [4.7](2_formulas.md#47-formula-nutrient-total) | $ND_{NDF}^{call}$; $ND_{NDF,i}^{call}$ |
-| `actual_andfom` | Total fiber actually delivered | lb | [4.7](2_formulas.md#47-formula-nutrient-total) | $ND_{NDF}^{actual}$; $ND_{NDF,i}^{actual}$ |
-| `call_andfom_pct_dm` | Fiber concentration of the called ration | % DM | [4.8](2_formulas.md#48-formula-nutrient-concentration) | $C_{NDF}^{call}$; $ND_{NDF}^{call}$, $BW^{call}$ |
-| `actual_andfom_pct_dm` | Fiber concentration of the delivered ration | % DM | [4.8](2_formulas.md#48-formula-nutrient-concentration) | $C_{NDF}^{actual}$; $ND_{NDF}^{actual}$, $BW^{actual}$ |
-| `total_andfom_error_pct` | Formula-level fiber error | % | [4.9](2_formulas.md#49-formula-nutrient-error) | $E_{NDF}$; $C_{NDF}^{actual}$, $C_{NDF}^{call}$ |
-| `call_starch` | Total starch the formula called for | lb | [4.7](2_formulas.md#47-formula-nutrient-total) | $ND_{starch}^{call}$; $ND_{starch,i}^{call}$ |
-| `actual_starch` | Total starch actually delivered | lb | [4.7](2_formulas.md#47-formula-nutrient-total) | $ND_{starch}^{actual}$; $ND_{starch,i}^{actual}$ |
-| `call_starch_pct_dm` | Starch concentration of the called ration | % DM | [4.8](2_formulas.md#48-formula-nutrient-concentration) | $C_{starch}^{call}$; $ND_{starch}^{call}$, $BW^{call}$ |
-| `actual_starch_pct_dm` | Starch concentration of the delivered ration | % DM | [4.8](2_formulas.md#48-formula-nutrient-concentration) | $C_{starch}^{actual}$; $ND_{starch}^{actual}$, $BW^{actual}$ |
-| `total_starch_error_pct` | Formula-level starch error | % | [4.9](2_formulas.md#49-formula-nutrient-error) | $E_{starch}$; $C_{starch}^{actual}$, $C_{starch}^{call}$ |
+| `dry_call_weight_sum` | Batch call weight | lb DM | [Eq. 4 (4.1)](2_formulas.md#eq-4-thesis-eq-41-batch-weight) | $BW^{call}$ |
+| `dry_actual_weight_sum` | Batch actual weight | lb DM | [Eq. 4 (4.1)](2_formulas.md#eq-4-thesis-eq-41-batch-weight) | $BW^{actual}$ |
+| `missing_nutrient_dm_pct` | Share of the batch actual dry matter from ingredients with **no row in the nutrient table** (all three nutrients blank). Above 0 means the % DM values below are understated, because that weight is still in the denominator | % of $BW^{actual}$ | — | — |
+| `call_protein` | Total crude protein the formula called for | lb | [Eq. 10 (4.7)](2_formulas.md#eq-10-thesis-eq-47-formula-nutrient-total) | $ND_{CP}^{call}$; $ND_{CP,i}^{call}$ |
+| `actual_protein` | Total crude protein actually delivered | lb | [Eq. 10 (4.7)](2_formulas.md#eq-10-thesis-eq-47-formula-nutrient-total) | $ND_{CP}^{actual}$; $ND_{CP,i}^{actual}$ |
+| `call_protein_pct_dm` | Crude protein concentration of the called ration | % DM | [Eq. 11 (4.8)](2_formulas.md#eq-11-thesis-eq-48-formula-nutrient-concentration) | $C_{CP}^{call}$; $ND_{CP}^{call}$, $BW^{call}$ |
+| `actual_protein_pct_dm` | Crude protein concentration of the delivered ration | % DM | [Eq. 11 (4.8)](2_formulas.md#eq-11-thesis-eq-48-formula-nutrient-concentration) | $C_{CP}^{actual}$; $ND_{CP}^{actual}$, $BW^{actual}$ |
+| `total_protein_error_pct` | Formula-level crude protein error | % | [Eq. 12 (4.9)](2_formulas.md#eq-12-thesis-eq-49-formula-nutrient-error) | $E_{CP}$; $C_{CP}^{actual}$, $C_{CP}^{call}$ |
+| `call_andfom` | Total fiber the formula called for | lb | [Eq. 10 (4.7)](2_formulas.md#eq-10-thesis-eq-47-formula-nutrient-total) | $ND_{NDF}^{call}$; $ND_{NDF,i}^{call}$ |
+| `actual_andfom` | Total fiber actually delivered | lb | [Eq. 10 (4.7)](2_formulas.md#eq-10-thesis-eq-47-formula-nutrient-total) | $ND_{NDF}^{actual}$; $ND_{NDF,i}^{actual}$ |
+| `call_andfom_pct_dm` | Fiber concentration of the called ration | % DM | [Eq. 11 (4.8)](2_formulas.md#eq-11-thesis-eq-48-formula-nutrient-concentration) | $C_{NDF}^{call}$; $ND_{NDF}^{call}$, $BW^{call}$ |
+| `actual_andfom_pct_dm` | Fiber concentration of the delivered ration | % DM | [Eq. 11 (4.8)](2_formulas.md#eq-11-thesis-eq-48-formula-nutrient-concentration) | $C_{NDF}^{actual}$; $ND_{NDF}^{actual}$, $BW^{actual}$ |
+| `total_andfom_error_pct` | Formula-level fiber error | % | [Eq. 12 (4.9)](2_formulas.md#eq-12-thesis-eq-49-formula-nutrient-error) | $E_{NDF}$; $C_{NDF}^{actual}$, $C_{NDF}^{call}$ |
+| `call_starch` | Total starch the formula called for | lb | [Eq. 10 (4.7)](2_formulas.md#eq-10-thesis-eq-47-formula-nutrient-total) | $ND_{starch}^{call}$; $ND_{starch,i}^{call}$ |
+| `actual_starch` | Total starch actually delivered | lb | [Eq. 10 (4.7)](2_formulas.md#eq-10-thesis-eq-47-formula-nutrient-total) | $ND_{starch}^{actual}$; $ND_{starch,i}^{actual}$ |
+| `call_starch_pct_dm` | Starch concentration of the called ration | % DM | [Eq. 11 (4.8)](2_formulas.md#eq-11-thesis-eq-48-formula-nutrient-concentration) | $C_{starch}^{call}$; $ND_{starch}^{call}$, $BW^{call}$ |
+| `actual_starch_pct_dm` | Starch concentration of the delivered ration | % DM | [Eq. 11 (4.8)](2_formulas.md#eq-11-thesis-eq-48-formula-nutrient-concentration) | $C_{starch}^{actual}$; $ND_{starch}^{actual}$, $BW^{actual}$ |
+| `total_starch_error_pct` | Formula-level starch error | % | [Eq. 12 (4.9)](2_formulas.md#eq-12-thesis-eq-49-formula-nutrient-error) | $E_{starch}$; $C_{starch}^{actual}$, $C_{starch}^{call}$ |

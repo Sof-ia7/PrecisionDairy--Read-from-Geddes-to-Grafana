@@ -1,5 +1,5 @@
 # Grafana OSS (Container 2): read-only dashboards for farm staff.
-# Data source and the 4 dashboards are provisioned from ConfigMaps (see DEPLOY.md),
+# Data source and the 4 dashboards are provisioned from ConfigMaps (see docs/deploy.md),
 # so a rebuilt Grafana looks exactly the same.
 apiVersion: v1
 kind: PersistentVolumeClaim

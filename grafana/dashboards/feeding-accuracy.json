@@ -35,7 +35,7 @@
     {
       "id": 1,
       "title": "Ingredient-level difference (%)",
-      "description": "Eq. 4.3: (actual share - called share) / called share x 100. Positive = over-delivered.",
+      "description": "Eq. 6 (thesis Eq. 4.3): (actual share - called share) / called share x 100. Positive = over-delivered.",
       "type": "timeseries",
       "datasource": {
         "type": "grafana-postgresql-datasource",
@@ -72,7 +72,7 @@
     {
       "id": 2,
       "title": "Nutrient variation (%)",
-      "description": "Eq. 4.9: error in ration nutrient concentration (crude protein, NDF, starch).",
+      "description": "Eq. 12 (thesis Eq. 4.9): error in ration nutrient concentration (crude protein, NDF, starch).",
       "type": "timeseries",
       "datasource": {
         "type": "grafana-postgresql-datasource",
@@ -109,7 +109,7 @@
     {
       "id": 3,
       "title": "Total batch weight variation (%)",
-      "description": "Eq. 4.4: (actual batch DM - called batch DM) / called x 100.",
+      "description": "Eq. 7 (thesis Eq. 4.4): (actual batch DM - called batch DM) / called x 100.",
       "type": "timeseries",
       "datasource": {
         "type": "grafana-postgresql-datasource",
