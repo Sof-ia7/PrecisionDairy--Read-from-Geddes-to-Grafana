@@ -20,7 +20,7 @@ Before starting, fill in every `REPLACE` placeholder in `deploy/`. [status.md](s
 
 ## 1. The image
 CI builds the image and pushes it to **GHCR** on every push to `main`:
-`ghcr.io/<owner>/precision-dairy-pipeline:sha-<commit>` (and `:latest`). Use a `sha-` tag in the CronJob so you always know which version runs.
+`ghcr.io/<owner>/precisiondairy-pipeline:sha-<commit>` (and `:latest`). Use a `sha-` tag in the CronJob so you always know which version runs.
 - If the GHCR package is **private**, make it public (GitHub → Packages → Package settings), or create an image-pull secret.
 - **Harbor alternative** (only from campus or the VPN): push to `geddes-registry.rcac.purdue.edu/<project>/precision-dairy-pipeline:<tag>`.
   ```bash

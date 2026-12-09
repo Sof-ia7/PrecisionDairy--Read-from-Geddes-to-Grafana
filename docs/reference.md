@@ -8,7 +8,7 @@ chapter3 / CH3 = milk yield, chapter4 / CH4 = feed intake.
 ## How it works
 
 **Three containers, three jobs** (see the diagram in the [README](../README.md#how-it-works)):
-- **① Pipeline:** this repository's own image, `ghcr.io/sof-ia7/precision-dairy-pipeline`. It starts, does the math, loads the database and **exits**. It never stores anything itself.
+- **① Pipeline:** this repository's own image, `ghcr.io/sof-ia7/precisiondairy-pipeline`. It starts, does the math, loads the database and **exits**. It never stores anything itself.
 - **② PostgreSQL:** the official database image. It holds the results between runs.
 - **③ Grafana:** the official Grafana Open Source image. It reads the database and draws the charts. Its 4 dashboards are stored in this repo as files, so a fresh Grafana always looks the same.
 
@@ -48,7 +48,7 @@ What is in each folder and file: see the table in the [README](../README.md#what
 The tables are rebuilt on every run. **The dashboards depend on these names**: if you rename one, update `grafana/build_dashboards.py` too, and let the automatic checks confirm it.
 
 ## Container image
-`ghcr.io/sof-ia7/precision-dairy-pipeline` (public). Each push to `main` publishes `:latest` and `:sha-<commit>`. **Deploy a `sha-` tag**, so you always know which version is running.
+`ghcr.io/sof-ia7/precisiondairy-pipeline` (public). Each push to `main` publishes `:latest` and `:sha-<commit>`. **Deploy a `sha-` tag**, so you always know which version is running.
 
 ## Glossary
 | Term | Meaning |
