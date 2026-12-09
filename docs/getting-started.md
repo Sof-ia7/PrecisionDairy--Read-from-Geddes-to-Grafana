@@ -14,8 +14,8 @@ This guide walks you step by step from a fresh laptop to the system running on t
 
 ## Step 2: Run everything on your laptop (about 15 minutes, no cluster needed)
 ```bash
-git clone https://github.com/Sof-ia7/precision-dairy-onboarding-guide.git
-cd precision-dairy-onboarding-guide
+git clone https://github.com/Sof-ia7/PrecisionDairy--Read-from-Geddes-to-Grafana.git
+cd PrecisionDairy--Read-from-Geddes-to-Grafana
 
 make help                                      # list all shortcuts
 

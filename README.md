@@ -1,6 +1,6 @@
 # Precision Dairy Dashboards
 
-[![CI](https://github.com/Sof-ia7/precision-dairy-onboarding-guide/actions/workflows/ci.yml/badge.svg)](https://github.com/Sof-ia7/precision-dairy-onboarding-guide/actions/workflows/ci.yml)
+[![CI](https://github.com/Sof-ia7/PrecisionDairy--Read-from-Geddes-to-Grafana/actions/workflows/ci.yml/badge.svg)](https://github.com/Sof-ia7/PrecisionDairy--Read-from-Geddes-to-Grafana/actions/workflows/ci.yml)
 
 > **Reading the paper alongside the code?** [docs/paper-to-code.md](docs/paper-to-code.md) maps every equation, table and figure of the paper (ASABE Paper No. 2601200) to the function and output table that produces it.
 
