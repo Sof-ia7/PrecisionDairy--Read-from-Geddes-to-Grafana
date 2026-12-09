@@ -1,6 +1,6 @@
 # Precision Dairy Dashboards
 
-[![CI](https://github.com/Sof-ia7/PrecisionDairy--Read-from-Geddes-to-Grafana/actions/workflows/ci.yml/badge.svg)](https://github.com/Sof-ia7/PrecisionDairy--Read-from-Geddes-to-Grafana/actions/workflows/ci.yml)
+[![CI](https://github.com/oats-center/PrecisionDairy--Read-from-Geddes-to-Grafana/actions/workflows/ci.yml/badge.svg)](https://github.com/oats-center/PrecisionDairy--Read-from-Geddes-to-Grafana/actions/workflows/ci.yml)
 
 > **Reading the paper alongside the code?** [docs/paper-to-code.md](docs/paper-to-code.md) maps every equation, table and figure of the paper (ASABE Paper No. 2601200) to the function and output table that produces it.
 
@@ -140,7 +140,7 @@ Details, missing items and what to do about each: **[docs/status.md](docs/status
 | [docs/paper-to-code.md](docs/paper-to-code.md) | paper equations, tables and figures → code |
 | [docs/data_dictionary/](docs/data_dictionary/1_tables.md) | every output column, formula and math symbol |
 
-*Origin: this repository started from [`PrecisionDairy--Read-from-Geddes-to-Grafana`](https://github.com/Sof-ia7/PrecisionDairy--Read-from-Geddes-to-Grafana) (commit `cb0a4b7`). The first commit here is that code unchanged; `git log` shows every change since.*
+*Origin: the first commits in this repository are the original scripts (up to `cb0a4b7`). The handover version was developed in [`Sof-ia7/precision-dairy-onboarding-guide`](https://github.com/Sof-ia7/precision-dairy-onboarding-guide) and merged here with its full history; `git log` shows every change.*
 
 ---
 

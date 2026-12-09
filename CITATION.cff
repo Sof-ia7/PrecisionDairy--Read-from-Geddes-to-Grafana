@@ -3,7 +3,7 @@ message: "If you use this software, please cite the paper below."
 title: "Precision Dairy Dashboards: container-based data integration pipeline"
 type: software
 license: MIT
-repository-code: "https://github.com/Sof-ia7/PrecisionDairy--Read-from-Geddes-to-Grafana"
+repository-code: "https://github.com/oats-center/PrecisionDairy--Read-from-Geddes-to-Grafana"
 authors:
   - family-names: Gerena-Godoy
     given-names: Sofia
