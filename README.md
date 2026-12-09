@@ -108,6 +108,7 @@ Needs Podman (or Docker), Python 3 and make.
 
 ```bash
 cp dairy.env.example dairy.env     # then edit the three passwords
+python3 -m venv .venv && . .venv/bin/activate && pip install -r requirements.txt
 make sample-data                   # synthetic input files in sample_data/
 make up                            # PostgreSQL + pipeline + Grafana
 ```

@@ -2,6 +2,9 @@
 
 How the system works, what it calculates, where everything is, and a glossary. Status and missing items are in [status.md](status.md).
 
+Table names, CSV folders and settings still use the thesis chapters:
+chapter3 / CH3 = milk yield, chapter4 / CH4 = feed intake.
+
 ## How it works
 
 **Three containers, three jobs** (see the diagram in the [README](../README.md#how-it-works)):

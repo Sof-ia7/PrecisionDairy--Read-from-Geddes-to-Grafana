@@ -20,7 +20,7 @@ cd precision-dairy-onboarding-guide
 make help                                      # list all shortcuts
 
 # a) run the tests (no containers needed; Python 3.11, like CI and the container)
-python3.11 -m venv .venv && . .venv/bin/activate
+python3 -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt pytest
 make test                                      # expect: 13 passed
 

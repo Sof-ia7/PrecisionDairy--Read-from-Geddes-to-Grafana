@@ -59,7 +59,7 @@ When it is added, compare its dashboards and SQL with `grafana/` here. Prefer th
 - The **nutrient table must be kept current** by the nutritionist. An ingredient missing from the table gets blank nutrient values, and the pipeline does not drop or guess them.
 - New ingredient names that do not match the built-in rules can be mapped with an `--ingredient-map` file (`CH4_INGREDIENT_MAP`) instead of changing the code.
 - No outlier removal and no filling of missing values: unusual values in the dashboards should be checked in the source system.
-- Feed refusals (weighbacks) are wired in but **not configured** (see "Adding feed refusals"). Until they are, the `intake` column is blank and the feeding dashboard measures **delivery accuracy, not intake**. The refusals/intake calculation was added at the supervisor's request after the thesis; it is not covered by tests and has never been run on real refusals data.
+- Feed refusals (weighbacks) are wired in but **not configured** (see "Adding feed refusals"). Until they are, the `intake` column is blank and the feeding dashboard measures **delivery accuracy, not intake**.
 
 ### Adding feed refusals
 > **Untested.** The refusals/intake calculation was added at the supervisor's request after the thesis; it is not covered by tests and has never been run on real refusals data.
@@ -140,3 +140,4 @@ Known differences from the thesis, left as-is:
   - `chapter4_nutrient_error_by_formula` has a column `missing_nutrient_dm_pct`: the share of the batch's actual dry matter with no nutrient data. If it is 0, the numbers are exact. If it is above 0, treat that row's nutrient % DM with caution.
   - The pipeline logs a warning listing every recipe/date pair (and pen, with `--group-by-pen`) where it is above 0, with the percentage.
   - The fix is to add the missing ingredients to the nutrient table (see the ingredient-code check above), not to change the code.
+- The paper text says DIM has an 80% CI; the code (and paper Table 1) report mean DIM only.
